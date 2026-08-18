@@ -1,0 +1,109 @@
+// Prisma Schema para Catálogo & E-commerce Comercial com NestJS
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(uuid())
+  name      String
+  email     String     @unique
+  password  String?
+  role      String     @default("customer") // "customer" | "admin"
+  avatarUrl String?
+  googleId  String?    @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  orders    Order[]
+  loginLogs LoginLog[]
+}
+
+model LoginLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email     String
+  ipAddress String?
+  userAgent String?
+  method    String   @default("credentials") // "credentials" | "google"
+  status    String   @default("success") // "success" | "failed" | "blocked"
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  icon        String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+}
+
+model Product {
+  id             String      @id @default(uuid())
+  name           String
+  slug           String      @unique
+  description    String
+  price          Float
+  compareAtPrice Float?
+  stock          Int         @default(10)
+  imageUrl       String
+  gallery        String?     // JSON array string
+  featured       Boolean     @default(false)
+  rating         Float       @default(4.9)
+  reviewsCount   Int         @default(12)
+  tags           String?     // Comma separated
+  specs          String?     // JSON object string
+  categoryId     String?
+  category       Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  orderItems     OrderItem[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model Order {
+  id                String      @id @default(uuid())
+  orderNumber       String      @unique
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  totalAmount       Float
+  subtotal          Float
+  shippingFee       Float       @default(0)
+  discount          Float       @default(0)
+  status            String      @default("PAID") // "PENDING" | "PAID" | "PROCESSING" | "SHIPPED" | "COMPLETED" | "CANCELLED"
+  paymentMethod     String      @default("PIX") // "PIX" | "CREDIT_CARD" | "BOLETO"
+  paymentStatus     String      @default("COMPLETED")
+  customerName      String
+  customerEmail     String
+  customerPhone     String?
+  shippingAddress   String      // JSON string
+  
+  // Módulo de Rastreamento de Envio
+  trackingCode      String?
+  carrier           String?     @default("Correios Sedex")
+  shippingStatus    String      @default("PREPARING") // "PREPARING" | "COLLECTED" | "IN_TRANSIT" | "OUT_FOR_DELIVERY" | "DELIVERED"
+  estimatedDelivery String?
+  trackingHistory   String?     // JSON array de eventos de rastreio com data, hora, local e mensagem
+
+  items             OrderItem[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+model OrderItem {
+  id           String   @id @default(uuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName  String
+  productPrice Float
+  productImage String?
+  quantity     Int
+  total        Float
+}
