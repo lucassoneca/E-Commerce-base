@@ -8,6 +8,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
+import MobileBottomNav from './components/MobileBottomNav';
 import ToastContainer from './components/ToastContainer';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
@@ -28,7 +29,7 @@ import OrdersAdminPage from './pages/admin/OrdersAdminPage';
 import TrackingAdminPage from './pages/admin/TrackingAdminPage';
 import AuditLogsAdminPage from './pages/admin/AuditLogsAdminPage';
 
-// Layout Padrão para Loja Pública
+// Layout Padrão para Loja Pública com Barra de Navegação Inferior Mobile
 function StoreLayout({ children }) {
   return (
     <>
@@ -38,6 +39,8 @@ function StoreLayout({ children }) {
         {children}
       </main>
       <Footer />
+      {/* Barra de Navegação Inferior Flutuante para Celulares */}
+      <MobileBottomNav />
     </>
   );
 }

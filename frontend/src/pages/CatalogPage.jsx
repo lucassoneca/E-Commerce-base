@@ -6,16 +6,11 @@ import {
   Sparkles,
   SlidersHorizontal,
   Search,
-  Filter,
-  Layers,
-  ArrowUpDown,
-  Smartphone,
-  Laptop,
-  Headphones,
-  Watch,
-  Keyboard,
-  Home,
+  Zap,
   CheckCircle,
+  Truck,
+  ShieldCheck,
+  RotateCcw,
 } from 'lucide-react';
 
 export default function CatalogPage() {
@@ -23,47 +18,42 @@ export default function CatalogPage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [totalCount, setTotalCount] = useState(0);
 
-  // Filtros ativos
-  const currentCategory = searchParams.get('category') || 'all';
+  const selectedCategory = searchParams.get('category') || 'all';
   const searchQuery = searchParams.get('search') || '';
-  const currentSort = searchParams.get('sort') || 'newest';
-  const isFeaturedOnly = searchParams.get('featured') === 'true';
+  const sortOption = searchParams.get('sort') || 'newest';
 
   useEffect(() => {
     async function loadData() {
       setLoading(true);
-      setError(null);
       try {
-        const [productsRes, categoriesRes] = await Promise.all([
-          productService.getProducts({
-            category: currentCategory !== 'all' ? currentCategory : undefined,
-            search: searchQuery || undefined,
-            sort: currentSort,
-            featured: isFeaturedOnly ? 'true' : undefined,
-          }),
+        const [catsRes, prodsRes] = await Promise.all([
           productService.getCategories(),
+          productService.getProducts({
+            category: selectedCategory !== 'all' ? selectedCategory : undefined,
+            search: searchQuery || undefined,
+            sort: sortOption,
+            limit: 40,
+          }),
         ]);
 
-        setProducts(productsRes.data?.products || []);
-        setCategories(categoriesRes.data?.categories || []);
+        setCategories(catsRes.data?.categories || []);
+        setProducts(prodsRes.data?.products || []);
+        setTotalCount(prodsRes.data?.pagination?.total || 0);
       } catch (err) {
-        setError(err.message || 'Erro ao carregar os produtos do catálogo.');
+        console.error('Erro ao carregar catálogo:', err);
       } finally {
         setLoading(false);
       }
     }
     loadData();
-  }, [currentCategory, searchQuery, currentSort, isFeaturedOnly]);
+  }, [selectedCategory, searchQuery, sortOption]);
 
   const handleCategorySelect = (slug) => {
     const params = new URLSearchParams(searchParams);
-    if (slug === 'all') {
-      params.delete('category');
-    } else {
-      params.set('category', slug);
-    }
+    if (slug === 'all') params.delete('category');
+    else params.set('category', slug);
     setSearchParams(params);
   };
 
@@ -73,347 +63,263 @@ export default function CatalogPage() {
     setSearchParams(params);
   };
 
-  const clearSearch = () => {
-    const params = new URLSearchParams(searchParams);
-    params.delete('search');
-    setSearchParams(params);
-  };
-
-  const getCategoryIcon = (iconName) => {
-    switch (iconName) {
-      case 'Smartphone': return <Smartphone size={16} />;
-      case 'Laptop': return <Laptop size={16} />;
-      case 'Headphones': return <Headphones size={16} />;
-      case 'Watch': return <Watch size={16} />;
-      case 'Keyboard': return <Keyboard size={16} />;
-      case 'Home': return <Home size={16} />;
-      default: return <Layers size={16} />;
-    }
-  };
-
   return (
     <div style={styles.page}>
-      {/* Hero Banner Vibrante */}
-      {!searchQuery && currentCategory === 'all' && (
-        <section style={styles.hero}>
-          <div className="container" style={styles.heroContainer}>
+      {/* Hero Banner Otimizado para Mobile */}
+      <section style={styles.heroSection}>
+        <div className="container">
+          <div style={styles.heroCard} className="glass-card">
             <div style={styles.heroContent}>
               <div style={styles.heroBadge} className="badge badge-primary">
-                <Sparkles size={14} /> Nova Coleção 2026
+                <Sparkles size={13} /> Lançamentos Exclusivos 2026
               </div>
               <h1 style={styles.heroTitle}>
-                Tecnologia de Ponta, <br />
-                <span className="gradient-text">Segurança e Sofisticação.</span>
+                Tecnologia Premium & Inovação de Alto Padrão
               </h1>
               <p style={styles.heroSubtitle}>
-                Explore nosso catálogo exclusivo de smartphones, notebooks profissionais e áudio de alta fidelidade.
-                Compras 100% protegidas e entrega expressa com rastreamento.
+                Smartphones, computadores e periféricos com garantia oficial, pronta entrega e envio expresso.
               </p>
-              <div style={styles.heroFeatures}>
-                <div style={styles.heroFeatureItem}>
-                  <CheckCircle size={16} style={{ color: 'var(--accent-emerald)' }} />
-                  <span>Garantia de 12 Meses</span>
-                </div>
-                <div style={styles.heroFeatureItem}>
-                  <CheckCircle size={16} style={{ color: 'var(--accent-emerald)' }} />
-                  <span>Parcelamento em até 12x</span>
-                </div>
-                <div style={styles.heroFeatureItem}>
-                  <CheckCircle size={16} style={{ color: 'var(--accent-emerald)' }} />
+
+              {/* Benefícios Rápidos em Destaque */}
+              <div style={styles.heroBenefits}>
+                <div style={styles.benefitItem}>
+                  <Truck size={16} color="#818cf8" />
                   <span>Frete Grátis acima de R$ 500</span>
                 </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Barra de Filtros & Categorias */}
-      <section style={styles.filterSection}>
-        <div className="container">
-          {/* Header da Barra de Categorias */}
-          <div style={styles.categoriesBar}>
-            <button
-              onClick={() => handleCategorySelect('all')}
-              style={{
-                ...styles.categoryPill,
-                ...(currentCategory === 'all' ? styles.categoryPillActive : {}),
-              }}
-            >
-              <Layers size={16} />
-              <span>Todos os Produtos</span>
-            </button>
-
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => handleCategorySelect(cat.slug)}
-                style={{
-                  ...styles.categoryPill,
-                  ...(currentCategory === cat.slug ? styles.categoryPillActive : {}),
-                }}
-              >
-                {getCategoryIcon(cat.icon)}
-                <span>{cat.name}</span>
-                {cat._count?.products > 0 && (
-                  <span style={styles.pillCount}>{cat._count.products}</span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          {/* Linha de Controles de Busca e Ordenação */}
-          <div style={styles.controlsRow}>
-            <div style={styles.resultsCount}>
-              {searchQuery && (
-                <div style={styles.searchActiveNotice}>
-                  <span>Resultados para: <strong>"{searchQuery}"</strong></span>
-                  <button onClick={clearSearch} style={styles.clearSearchBtn}>
-                    Limpar busca
-                  </button>
+                <div style={styles.benefitItem}>
+                  <ShieldCheck size={16} color="#34d399" />
+                  <span>Garantia de 12 Meses</span>
                 </div>
-              )}
-              {!loading && (
-                <span style={styles.countText}>
-                  Exibindo <strong>{products.length}</strong> produtos
-                </span>
-              )}
-            </div>
-
-            <div style={styles.sortWrapper}>
-              <ArrowUpDown size={16} style={{ color: 'var(--text-muted)' }} />
-              <label htmlFor="sort-select" style={styles.sortLabel}>Ordenar por:</label>
-              <select
-                id="sort-select"
-                value={currentSort}
-                onChange={handleSortChange}
-                style={styles.sortSelect}
-              >
-                <option value="newest">Mais Recentes</option>
-                <option value="price-asc">Menor Preço</option>
-                <option value="price-desc">Maior Preço</option>
-                <option value="rating">Melhores Avaliações</option>
-                <option value="name-asc">Nome (A - Z)</option>
-              </select>
+                <div style={styles.benefitItem}>
+                  <RotateCcw size={16} color="#fbbf24" />
+                  <span>Devolução sem burocracia</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Grid de Produtos */}
-      <section className="container" style={styles.gridSection}>
-        {loading ? (
-          <div style={styles.skeletonGrid}>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <div key={n} className="glass-card" style={styles.skeletonCard}>
-                <div style={styles.skeletonImage} />
-                <div style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                  <div style={{ height: '14px', width: '40%', background: 'var(--bg-tertiary)', borderRadius: '4px' }} />
-                  <div style={{ height: '20px', width: '90%', background: 'var(--bg-tertiary)', borderRadius: '4px' }} />
-                  <div style={{ height: '28px', width: '60%', background: 'var(--bg-tertiary)', borderRadius: '4px', marginTop: '1rem' }} />
-                  <div style={{ height: '40px', width: '100%', background: 'var(--bg-tertiary)', borderRadius: '8px', marginTop: '0.5rem' }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : error ? (
-          <div className="glass-card" style={styles.errorBox}>
-            <p style={{ color: 'var(--accent-rose)', fontWeight: 600 }}>{error}</p>
-            <button onClick={() => window.location.reload()} className="btn btn-secondary btn-sm" style={{ marginTop: '1rem' }}>
-              Tentar Novamente
+      {/* Seção Principal do Catálogo */}
+      <div className="container" style={styles.mainContainer}>
+        {/* Carrossel Horizontal de Categorias (Swipe no Celular) */}
+        <div style={styles.categoryHeader}>
+          <h2 style={styles.sectionTitle}>Navegue por Categorias</h2>
+        </div>
+
+        <div className="horizontal-scroll" style={styles.categoryScroll}>
+          <button
+            type="button"
+            onClick={() => handleCategorySelect('all')}
+            style={{
+              ...styles.categoryPill,
+              ...(selectedCategory === 'all' ? styles.categoryPillActive : {}),
+            }}
+          >
+            <span>Todos os Produtos</span>
+          </button>
+
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => handleCategorySelect(cat.slug)}
+              style={{
+                ...styles.categoryPill,
+                ...(selectedCategory === cat.slug ? styles.categoryPillActive : {}),
+              }}
+            >
+              <span>{cat.name}</span>
+              {cat._count?.products > 0 && (
+                <span style={styles.pillCount}>{cat._count.products}</span>
+              )}
             </button>
+          ))}
+        </div>
+
+        {/* Barra de Filtros e Ordenação */}
+        <div style={styles.toolbar}>
+          <span style={styles.resultsCount}>
+            {loading ? 'Carregando itens...' : `${totalCount} produtos encontrados`}
+          </span>
+
+          <div style={styles.sortWrapper}>
+            <SlidersHorizontal size={15} style={{ color: 'var(--text-muted)' }} />
+            <select
+              value={sortOption}
+              onChange={handleSortChange}
+              style={styles.sortSelect}
+              aria-label="Ordenar produtos"
+            >
+              <option value="newest">Mais recentes</option>
+              <option value="price-asc">Menor Preço</option>
+              <option value="price-desc">Maior Preço</option>
+              <option value="rating">Melhor Avaliados</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Grid de Produtos Fluido */}
+        {loading ? (
+          <div style={styles.loadingBox}>
+            <div style={styles.spinner} />
+            <p style={{ color: 'var(--text-secondary)', marginTop: '1rem' }}>Carregando catálogo...</p>
           </div>
         ) : products.length === 0 ? (
-          <div className="glass-card" style={styles.emptyBox}>
-            <Filter size={48} style={{ color: 'var(--text-muted)' }} />
-            <h3 style={{ fontSize: '1.2rem', marginTop: '1rem' }}>Nenhum produto encontrado</h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', maxWidth: '400px', margin: '0.5rem 0 1.5rem' }}>
-              Não encontramos nenhum item correspondente aos filtros selecionados. Tente buscar por outros termos ou limpar os filtros.
+          <div className="glass-card" style={styles.emptyCard}>
+            <Search size={44} style={{ color: 'var(--text-muted)', margin: '0 auto 1rem' }} />
+            <h3>Nenhum produto encontrado</h3>
+            <p style={{ color: 'var(--text-secondary)', margin: '0.5rem 0 1.5rem' }}>
+              Tente buscar por outros termos ou selecione outra categoria.
             </p>
-            <button onClick={() => setSearchParams({})} className="btn btn-primary btn-sm">
+            <button onClick={() => handleCategorySelect('all')} className="btn btn-secondary btn-sm">
               Ver Todos os Produtos
             </button>
           </div>
         ) : (
-          <div style={styles.productGrid}>
+          <div className="product-grid animate-fade-in">
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
-      </section>
+      </div>
     </div>
   );
 }
 
 const styles = {
   page: {
-    minHeight: '80vh',
+    paddingBottom: '3rem',
   },
-  hero: {
-    background: 'radial-gradient(ellipse at top, rgba(99, 102, 241, 0.15) 0%, rgba(10, 13, 20, 0) 70%)',
-    padding: '4rem 0 3rem',
-    borderBottom: '1px solid var(--border-subtle)',
+  heroSection: {
+    padding: '1.25rem 0',
   },
-  heroContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    textAlign: 'center',
+  heroCard: {
+    padding: 'clamp(1.5rem, 4vw, 3rem)',
+    background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(168, 85, 247, 0.08) 100%)',
+    border: '1px solid var(--border-subtle)',
+    borderRadius: 'var(--radius-xl)',
   },
   heroContent: {
-    maxWidth: '780px',
+    maxWidth: '680px',
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'center',
-    gap: '1.25rem',
+    gap: '0.85rem',
   },
   heroBadge: {
-    padding: '0.4rem 1rem',
+    alignSelf: 'flex-start',
   },
   heroTitle: {
-    fontSize: 'clamp(2.2rem, 5vw, 3.5rem)',
-    letterSpacing: '-0.03em',
-    lineHeight: 1.15,
+    fontSize: 'clamp(1.5rem, 3.5vw, 2.5rem)',
+    letterSpacing: '-0.02em',
   },
   heroSubtitle: {
-    fontSize: 'clamp(1rem, 2vw, 1.15rem)',
+    fontSize: 'clamp(0.85rem, 1.8vw, 1.05rem)',
     color: 'var(--text-secondary)',
-    lineHeight: 1.6,
+    lineHeight: 1.5,
   },
-  heroFeatures: {
+  heroBenefits: {
     display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '1.5rem',
     flexWrap: 'wrap',
+    gap: '1.25rem',
     marginTop: '0.5rem',
+    paddingTop: '1rem',
+    borderTop: '1px solid var(--border-subtle)',
   },
-  heroFeatureItem: {
+  benefitItem: {
     display: 'flex',
     alignItems: 'center',
-    gap: '0.45rem',
-    fontSize: '0.875rem',
+    gap: '0.4rem',
+    fontSize: '0.8rem',
     fontWeight: 600,
-    color: 'var(--text-primary)',
+    color: 'var(--text-secondary)',
   },
-  filterSection: {
-    padding: '2rem 0 1.5rem',
+  mainContainer: {
+    marginTop: '1.5rem',
   },
-  categoriesBar: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.65rem',
-    overflowX: 'auto',
+  categoryHeader: {
+    marginBottom: '0.75rem',
+  },
+  sectionTitle: {
+    fontSize: '1.15rem',
+    fontWeight: 700,
+  },
+  categoryScroll: {
     paddingBottom: '0.75rem',
+    marginBottom: '1rem',
   },
   categoryPill: {
     display: 'flex',
     alignItems: 'center',
     gap: '0.5rem',
     padding: '0.6rem 1.1rem',
-    borderRadius: 'var(--radius-full)',
     background: 'var(--bg-secondary)',
     border: '1px solid var(--border-subtle)',
+    borderRadius: 'var(--radius-full)',
     color: 'var(--text-secondary)',
-    fontSize: '0.875rem',
+    fontSize: '0.85rem',
     fontWeight: 600,
     whiteSpace: 'nowrap',
     transition: 'all 0.2s ease',
   },
   categoryPillActive: {
-    background: 'var(--primary-500)',
+    background: 'var(--primary-gradient)',
     color: '#ffffff',
-    borderColor: 'var(--primary-400)',
-    boxShadow: '0 4px 12px rgba(99, 102, 241, 0.35)',
+    borderColor: 'transparent',
+    boxShadow: '0 4px 12px rgba(99, 102, 241, 0.4)',
   },
   pillCount: {
-    background: 'rgba(255, 255, 255, 0.2)',
-    padding: '0.1rem 0.45rem',
-    borderRadius: 'var(--radius-full)',
     fontSize: '0.7rem',
+    background: 'rgba(255, 255, 255, 0.2)',
+    padding: '0.1rem 0.4rem',
+    borderRadius: 'var(--radius-full)',
   },
-  controlsRow: {
+  toolbar: {
     display: 'flex',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: '1.5rem',
-    paddingTop: '1rem',
-    borderTop: '1px solid var(--border-subtle)',
+    alignItems: 'center',
+    marginBottom: '1.25rem',
     flexWrap: 'wrap',
-    gap: '1rem',
+    gap: '0.75rem',
   },
   resultsCount: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '1rem',
-  },
-  searchActiveNotice: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-    fontSize: '0.9rem',
-    color: 'var(--text-primary)',
-  },
-  clearSearchBtn: {
-    background: 'transparent',
-    color: 'var(--primary-400)',
-    textDecoration: 'underline',
-    fontSize: '0.8rem',
-    fontWeight: 600,
-  },
-  countText: {
-    fontSize: '0.875rem',
+    fontSize: '0.85rem',
     color: 'var(--text-muted)',
+    fontWeight: 600,
   },
   sortWrapper: {
     display: 'flex',
     alignItems: 'center',
-    gap: '0.5rem',
-  },
-  sortLabel: {
-    fontSize: '0.85rem',
-    color: 'var(--text-secondary)',
-  },
-  sortSelect: {
-    padding: '0.5rem 1rem',
+    gap: '0.4rem',
     background: 'var(--bg-secondary)',
     border: '1px solid var(--border-subtle)',
     borderRadius: 'var(--radius-md)',
+    padding: '0.35rem 0.75rem',
+  },
+  sortSelect: {
+    background: 'transparent',
+    border: 'none',
     color: 'var(--text-primary)',
     fontSize: '0.85rem',
-    fontWeight: 600,
+    outline: 'none',
+    fontFamily: 'inherit',
   },
-  gridSection: {
-    paddingBottom: '4rem',
+  loadingBox: {
+    textAlign: 'center',
+    padding: '4rem',
   },
-  productGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-    gap: '1.75rem',
-  },
-  skeletonGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-    gap: '1.75rem',
-  },
-  skeletonCard: {
-    height: '420px',
-    overflow: 'hidden',
-  },
-  skeletonImage: {
-    height: '220px',
-    background: 'var(--bg-tertiary)',
-  },
-  errorBox: {
-    padding: '3rem',
+  emptyCard: {
+    padding: '3rem 1.5rem',
     textAlign: 'center',
   },
-  emptyBox: {
-    padding: '4rem 2rem',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    textAlign: 'center',
+  spinner: {
+    width: '40px',
+    height: '40px',
+    border: '3px solid var(--border-subtle)',
+    borderTopColor: 'var(--primary-500)',
+    borderRadius: '50%',
+    animation: 'spin 0.8s linear infinite',
+    margin: '0 auto',
   },
 };

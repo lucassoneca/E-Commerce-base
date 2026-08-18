@@ -8,34 +8,34 @@ import {
   Truck,
   ShieldCheck,
   RotateCcw,
-  Plus,
-  Minus,
   Check,
+  ChevronRight,
   ArrowLeft,
   Share2,
+  Zap,
 } from 'lucide-react';
 
 export default function ProductDetailPage() {
   const { identifier } = useParams();
   const navigate = useNavigate();
-  const { addToCart } = useCart();
+  const { addToCart, setIsCartOpen } = useCart();
 
   const [product, setProduct] = useState(null);
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedImage, setSelectedImage] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [added, setAdded] = useState(false);
 
   useEffect(() => {
     async function loadProduct() {
       setLoading(true);
       setError(null);
       try {
-        const response = await productService.getProduct(identifier);
-        const prod = response.data?.product;
+        const res = await productService.getProductById(identifier);
+        const prod = res.data?.product;
         setProduct(prod);
-        setSelectedImage(prod?.imageUrl);
-        setQuantity(1);
+        setSelectedImage(prod?.imageUrl || '');
       } catch (err) {
         setError(err.message || 'Produto não encontrado.');
       } finally {
@@ -45,88 +45,94 @@ export default function ProductDetailPage() {
     loadProduct();
   }, [identifier]);
 
-  const formatPrice = (val) => {
-    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
+  const formatPrice = (val) =>
+    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
+
+  const handleAddToCart = () => {
+    if (!product) return;
+    addToCart(product, quantity);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1500);
+  };
+
+  const handleBuyNow = () => {
+    if (!product) return;
+    addToCart(product, quantity);
+    setIsCartOpen(false);
+    navigate('/checkout');
   };
 
   if (loading) {
     return (
-      <div className="container" style={{ padding: '4rem 1.5rem', textAlign: 'center' }}>
+      <div className="container" style={styles.loadingBox}>
         <div style={styles.spinner} />
-        <p style={{ color: 'var(--text-secondary)', marginTop: '1rem' }}>Carregando detalhes do produto...</p>
+        <p style={{ color: 'var(--text-secondary)', marginTop: '1rem' }}>Carregando produto...</p>
       </div>
     );
   }
 
   if (error || !product) {
     return (
-      <div className="container" style={{ padding: '4rem 1.5rem', textAlign: 'center' }}>
-        <div className="glass-card" style={{ padding: '3rem', maxWidth: '500px', margin: '0 auto' }}>
-          <h2>Produto não encontrado</h2>
-          <p style={{ color: 'var(--text-secondary)', margin: '1rem 0 1.5rem' }}>{error}</p>
-          <Link to="/" className="btn btn-primary">
-            <ArrowLeft size={16} /> Voltar ao Catálogo
-          </Link>
-        </div>
+      <div className="container" style={{ padding: '5rem 1.5rem', textAlign: 'center' }}>
+        <h2>Ops! Produto não encontrado</h2>
+        <p style={{ color: 'var(--text-secondary)', margin: '1rem 0 2rem' }}>
+          O item solicitado pode ter sido removido ou não está mais disponível.
+        </p>
+        <Link to="/" className="btn btn-primary">
+          <ArrowLeft size={18} /> Voltar ao Catálogo
+        </Link>
       </div>
     );
   }
-
-  const discountPercent =
-    product.compareAtPrice && product.compareAtPrice > product.price
-      ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
-      : null;
 
   const galleryImages = [
     product.imageUrl,
     ...(Array.isArray(product.gallery) ? product.gallery : []),
   ].filter(Boolean);
 
-  const isOutOfStock = product.stock <= 0;
+  const discountPercent =
+    product.compareAtPrice && product.compareAtPrice > product.price
+      ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
+      : null;
 
   return (
-    <div className="container" style={styles.pageContainer}>
-      {/* Breadcrumb & Voltar */}
-      <div style={styles.breadcrumbRow}>
-        <button onClick={() => navigate(-1)} style={styles.backBtn}>
-          <ArrowLeft size={16} /> Voltar
-        </button>
-        <span style={styles.breadcrumbSeparator}>/</span>
+    <div className="container" style={styles.container}>
+      {/* Breadcrumb de Navegação */}
+      <div style={styles.breadcrumb}>
         <Link to="/" style={styles.breadcrumbLink}>Catálogo</Link>
+        <ChevronRight size={14} style={{ opacity: 0.5 }} />
         {product.category && (
           <>
-            <span style={styles.breadcrumbSeparator}>/</span>
             <Link to={`/?category=${product.category.slug}`} style={styles.breadcrumbLink}>
               {product.category.name}
             </Link>
+            <ChevronRight size={14} style={{ opacity: 0.5 }} />
           </>
         )}
-        <span style={styles.breadcrumbSeparator}>/</span>
         <span style={styles.breadcrumbCurrent}>{product.name}</span>
       </div>
 
-      {/* Grid Principal do Produto */}
       <div style={styles.productGrid}>
         {/* Galeria de Fotos */}
         <div style={styles.galleryCol}>
-          <div className="glass-card" style={styles.mainImageWrapper}>
+          <div className="glass-card" style={styles.mainImageCard}>
             <img src={selectedImage} alt={product.name} style={styles.mainImage} />
             {discountPercent && (
-              <span style={styles.discountTag}>-{discountPercent}% OFF</span>
+              <span style={styles.discountBadge}>-{discountPercent}% OFF</span>
             )}
           </div>
 
-          {/* Miniaturas da Galeria */}
           {galleryImages.length > 1 && (
-            <div style={styles.thumbnailsRow}>
+            <div className="horizontal-scroll" style={styles.thumbnailScroll}>
               {galleryImages.map((img, idx) => (
                 <button
                   key={idx}
                   onClick={() => setSelectedImage(img)}
                   style={{
                     ...styles.thumbnailBtn,
-                    ...(selectedImage === img ? styles.thumbnailActive : {}),
+                    ...(selectedImage === img ? styles.thumbnailBtnActive : {}),
                   }}
+                  aria-label={`Foto ${idx + 1}`}
                 >
                   <img src={img} alt="" style={styles.thumbnailImg} />
                 </button>
@@ -135,111 +141,106 @@ export default function ProductDetailPage() {
           )}
         </div>
 
-        {/* Informações e Compra */}
+        {/* Informações de Compra e Detalhes */}
         <div style={styles.infoCol}>
-          {/* Categoria & Destaque */}
-          <div style={styles.metaRow}>
-            {product.category && (
-              <span className="badge badge-primary">{product.category.name}</span>
-            )}
-            {product.featured && (
-              <span className="badge badge-info">Destaque Oficial</span>
-            )}
-          </div>
+          {product.category && (
+            <span style={styles.categoryBadge} className="badge badge-primary">
+              {product.category.name}
+            </span>
+          )}
 
-          <h1 style={styles.productTitle}>{product.name}</h1>
+          <h1 style={styles.title}>{product.name}</h1>
 
-          {/* Avaliações */}
+          {/* Avaliações e Estoque */}
           <div style={styles.ratingRow}>
             <div style={styles.stars}>
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} size={16} fill="#f59e0b" color="#f59e0b" />
-              ))}
+              <Star size={15} color="#f59e0b" fill="#f59e0b" />
+              <strong style={{ fontSize: '0.9rem' }}>{product.rating?.toFixed(1) || '4.9'}</strong>
+              <span style={styles.reviewsText}>({product.reviewsCount || 12} avaliações de compradores)</span>
             </div>
-            <span style={styles.ratingScore}>{product.rating.toFixed(1)}</span>
-            <span style={styles.ratingCount}>({product.reviewsCount} clientes avaliaram)</span>
+            <span style={styles.stockBadge}>
+              {product.stock > 0 ? `🟢 ${product.stock} un. em estoque` : '🔴 Esgotado'}
+            </span>
           </div>
 
           {/* Bloco de Preço */}
-          <div className="glass-card-static" style={styles.priceCard}>
-            {product.compareAtPrice && product.compareAtPrice > product.price && (
-              <span style={styles.comparePrice}>De: {formatPrice(product.compareAtPrice)}</span>
+          <div className="glass-card" style={styles.priceCard}>
+            {product.compareAtPrice && (
+              <span style={styles.comparePrice}>{formatPrice(product.compareAtPrice)}</span>
             )}
             <div style={styles.priceMain}>
               <span style={styles.currentPrice}>{formatPrice(product.price)}</span>
-              <span style={styles.pixLabel}>à vista no Pix ou Boleto</span>
+              <span className="badge badge-success">No PIX com 5% OFF</span>
             </div>
-            <p style={styles.installmentText}>
-              ou em até <strong>12x de {formatPrice((product.price * 1.05) / 12)}</strong> no cartão de crédito
-            </p>
+            <span style={styles.installment}>
+              ou até <strong>10x de {formatPrice(product.price / 10)}</strong> sem juros no cartão
+            </span>
           </div>
 
-          {/* Status do Estoque */}
-          <div style={styles.stockStatus}>
-            {isOutOfStock ? (
-              <span style={{ color: 'var(--accent-rose)', fontWeight: 700 }}>Produto Esgotado</span>
-            ) : (
-              <span style={{ color: 'var(--accent-emerald)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Check size={16} /> Em estoque ({product.stock} unidades disponíveis para envio imediato)
-              </span>
-            )}
-          </div>
-
-          {/* Descrição */}
           <p style={styles.description}>{product.description}</p>
 
-          {/* Ações de Compra */}
-          <div style={styles.purchaseActions}>
-            <div style={styles.quantityWrapper}>
+          {/* Seletor de Quantidade e Ações Desktop */}
+          <div style={styles.desktopActions}>
+            <div style={styles.qtySelector}>
               <button
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                disabled={quantity <= 1 || isOutOfStock}
-                style={styles.quantityBtn}
+                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                style={styles.qtyBtn}
+                disabled={quantity <= 1}
               >
-                <Minus size={16} />
+                -
               </button>
-              <span style={styles.quantityNumber}>{quantity}</span>
+              <span style={styles.qtyValue}>{quantity}</span>
               <button
-                onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-                disabled={quantity >= product.stock || isOutOfStock}
-                style={styles.quantityBtn}
+                onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
+                style={styles.qtyBtn}
+                disabled={quantity >= product.stock}
               >
-                <Plus size={16} />
+                +
               </button>
             </div>
 
             <button
-              onClick={() => addToCart(product, quantity)}
-              disabled={isOutOfStock}
+              onClick={handleAddToCart}
+              className="btn btn-secondary btn-lg"
+              style={{ flex: 1 }}
+              disabled={product.stock <= 0}
+            >
+              {added ? <Check size={20} /> : <ShoppingBag size={20} />}
+              <span>{added ? 'Adicionado ao Carrinho!' : 'Adicionar ao Carrinho'}</span>
+            </button>
+
+            <button
+              onClick={handleBuyNow}
               className="btn btn-primary btn-lg"
               style={{ flex: 1 }}
+              disabled={product.stock <= 0}
             >
-              <ShoppingBag size={20} />
-              <span>{isOutOfStock ? 'Produto Esgotado' : 'Adicionar ao Carrinho'}</span>
+              <Zap size={20} />
+              <span>Comprar Agora</span>
             </button>
           </div>
 
-          {/* Garantias de Compra */}
-          <div style={styles.guaranteeBox} className="glass-card-static">
-            <div style={styles.guaranteeRow}>
-              <Truck size={20} style={{ color: 'var(--primary-400)' }} />
+          {/* Garantias Rápidas */}
+          <div style={styles.trustBadges}>
+            <div style={styles.trustItem}>
+              <Truck size={18} color="#818cf8" />
               <div>
-                <strong>Envio Expresso para todo o Brasil</strong>
-                <p style={styles.guaranteeSub}>Receba seu pedido com seguro total contra extravios</p>
+                <strong>Envio Expresso Rastreado</strong>
+                <span>Código de rastreio gerado imediatamente</span>
               </div>
             </div>
-            <div style={styles.guaranteeRow}>
-              <ShieldCheck size={20} style={{ color: 'var(--accent-emerald)' }} />
+            <div style={styles.trustItem}>
+              <ShieldCheck size={18} color="#34d399" />
               <div>
                 <strong>Garantia Oficial de 12 Meses</strong>
-                <p style={styles.guaranteeSub}>Produto 100% original com nota fiscal eletrônica</p>
+                <span>Suporte e troca direta de fábrica</span>
               </div>
             </div>
-            <div style={styles.guaranteeRow}>
-              <RotateCcw size={20} style={{ color: 'var(--accent-cyan)' }} />
+            <div style={styles.trustItem}>
+              <RotateCcw size={18} color="#fbbf24" />
               <div>
-                <strong>Devolução Grátis em até 7 dias</strong>
-                <p style={styles.guaranteeSub}>Satisfação garantida ou seu dinheiro de volta</p>
+                <strong>7 Dias para Devolução</strong>
+                <span>Satisfação garantida ou seu dinheiro de volta</span>
               </div>
             </div>
           </div>
@@ -248,50 +249,53 @@ export default function ProductDetailPage() {
 
       {/* Especificações Técnicas */}
       {product.specs && Object.keys(product.specs).length > 0 && (
-        <section style={styles.specsSection}>
-          <h2 style={styles.specsTitle}>Especificações Técnicas</h2>
-          <div className="glass-card" style={styles.specsTableWrapper}>
-            <table style={styles.specsTable}>
-              <tbody>
-                {Object.entries(product.specs).map(([specKey, specValue], i) => (
-                  <tr key={i} style={i % 2 === 0 ? styles.specRowEven : {}}>
-                    <td style={styles.specKey}>{specKey}</td>
-                    <td style={styles.specValue}>{specValue}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <div className="glass-card" style={styles.specsCard}>
+          <h3 style={styles.specsTitle}>Especificações Técnicas Completas</h3>
+          <div style={styles.specsGrid}>
+            {Object.entries(product.specs).map(([key, val]) => (
+              <div key={key} style={styles.specItem}>
+                <span style={styles.specKey}>{key}</span>
+                <span style={styles.specVal}>{String(val)}</span>
+              </div>
+            ))}
           </div>
-        </section>
+        </div>
       )}
+
+      {/* Barra de Compra Fixa para Telas Mobile (Sticky Bottom Buy Bar) */}
+      <div style={styles.mobileStickyBuyBar}>
+        <div style={styles.mobileStickyPriceBlock}>
+          <span style={styles.mobileStickyPriceLabel}>Total:</span>
+          <strong style={styles.mobileStickyPriceVal}>{formatPrice(product.price)}</strong>
+        </div>
+        <button
+          type="button"
+          onClick={handleBuyNow}
+          className="btn btn-primary"
+          style={styles.mobileStickyBtn}
+          disabled={product.stock <= 0}
+        >
+          <Zap size={18} />
+          <span>Comprar Agora</span>
+        </button>
+      </div>
     </div>
   );
 }
 
 const styles = {
-  pageContainer: {
-    padding: '2rem 1.5rem 5rem',
+  container: {
+    padding: '1.5rem 1rem 5rem',
   },
-  breadcrumbRow: {
+  breadcrumb: {
     display: 'flex',
     alignItems: 'center',
-    gap: '0.5rem',
-    fontSize: '0.85rem',
+    gap: '0.4rem',
+    fontSize: '0.8rem',
     color: 'var(--text-muted)',
-    marginBottom: '2rem',
-    flexWrap: 'wrap',
-  },
-  backBtn: {
-    background: 'transparent',
-    color: 'var(--text-secondary)',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.35rem',
-    fontSize: '0.85rem',
-    fontWeight: 600,
-  },
-  breadcrumbSeparator: {
-    opacity: 0.5,
+    marginBottom: '1.5rem',
+    overflowX: 'auto',
+    whiteSpace: 'nowrap',
   },
   breadcrumbLink: {
     color: 'var(--text-secondary)',
@@ -299,15 +303,11 @@ const styles = {
   breadcrumbCurrent: {
     color: 'var(--text-primary)',
     fontWeight: 600,
-    maxWidth: '300px',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
   },
   productGrid: {
     display: 'grid',
-    gridTemplateColumns: '1.1fr 1fr',
-    gap: '3.5rem',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+    gap: '2.5rem',
     alignItems: 'start',
   },
   galleryCol: {
@@ -315,11 +315,12 @@ const styles = {
     flexDirection: 'column',
     gap: '1rem',
   },
-  mainImageWrapper: {
+  mainImageCard: {
     position: 'relative',
-    width: '100%',
-    paddingTop: '85%',
+    borderRadius: 'var(--radius-xl)',
     overflow: 'hidden',
+    background: 'var(--bg-tertiary)',
+    paddingTop: '85%',
   },
   mainImage: {
     position: 'absolute',
@@ -329,34 +330,32 @@ const styles = {
     height: '100%',
     objectFit: 'cover',
   },
-  discountTag: {
+  discountBadge: {
     position: 'absolute',
-    top: '16px',
-    left: '16px',
+    top: '12px',
+    left: '12px',
     background: 'var(--accent-rose)',
     color: '#ffffff',
-    fontSize: '0.85rem',
+    fontSize: '0.8rem',
     fontWeight: 800,
-    padding: '0.35rem 0.75rem',
-    borderRadius: 'var(--radius-sm)',
+    padding: '0.25rem 0.6rem',
+    borderRadius: 'var(--radius-full)',
   },
-  thumbnailsRow: {
-    display: 'flex',
+  thumbnailScroll: {
     gap: '0.75rem',
-    overflowX: 'auto',
   },
   thumbnailBtn: {
-    width: '75px',
-    height: '75px',
+    width: '64px',
+    height: '64px',
     borderRadius: 'var(--radius-md)',
     overflow: 'hidden',
-    border: '2px solid var(--border-subtle)',
     background: 'var(--bg-secondary)',
-    flexShrink: 0,
+    border: '2px solid var(--border-subtle)',
+    padding: 0,
+    cursor: 'pointer',
   },
-  thumbnailActive: {
+  thumbnailBtnActive: {
     borderColor: 'var(--primary-500)',
-    boxShadow: '0 0 10px rgba(99, 102, 241, 0.4)',
   },
   thumbnailImg: {
     width: '100%',
@@ -368,154 +367,150 @@ const styles = {
     flexDirection: 'column',
     gap: '1.25rem',
   },
-  metaRow: {
-    display: 'flex',
-    gap: '0.5rem',
+  categoryBadge: {
+    alignSelf: 'flex-start',
   },
-  productTitle: {
-    fontSize: 'clamp(1.6rem, 3vw, 2.2rem)',
-    fontWeight: 800,
-    lineHeight: 1.2,
+  title: {
+    fontSize: 'clamp(1.4rem, 3vw, 2.1rem)',
+    lineHeight: 1.25,
   },
   ratingRow: {
     display: 'flex',
     alignItems: 'center',
-    gap: '0.5rem',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: '0.75rem',
+    paddingBottom: '0.75rem',
+    borderBottom: '1px solid var(--border-subtle)',
   },
   stars: {
     display: 'flex',
-    gap: '2px',
+    alignItems: 'center',
+    gap: '0.35rem',
   },
-  ratingScore: {
-    fontWeight: 700,
-    fontSize: '0.9rem',
-  },
-  ratingCount: {
-    fontSize: '0.85rem',
+  reviewsText: {
+    fontSize: '0.8rem',
     color: 'var(--text-muted)',
   },
+  stockBadge: {
+    fontSize: '0.8rem',
+    fontWeight: 600,
+  },
   priceCard: {
-    padding: '1.5rem',
-    borderRadius: 'var(--radius-md)',
+    padding: '1.25rem',
     display: 'flex',
     flexDirection: 'column',
     gap: '0.35rem',
-    borderLeft: '4px solid var(--primary-500)',
   },
   comparePrice: {
-    fontSize: '0.9rem',
+    fontSize: '0.85rem',
     color: 'var(--text-muted)',
     textDecoration: 'line-through',
   },
   priceMain: {
     display: 'flex',
-    alignItems: 'baseline',
-    gap: '0.65rem',
+    alignItems: 'center',
+    gap: '0.75rem',
+    flexWrap: 'wrap',
   },
   currentPrice: {
-    fontSize: '2rem',
+    fontSize: 'clamp(1.6rem, 3.5vw, 2.2rem)',
     fontWeight: 800,
-    color: 'var(--text-primary)',
     fontFamily: 'var(--font-display)',
   },
-  pixLabel: {
-    fontSize: '0.85rem',
-    fontWeight: 700,
-    color: 'var(--accent-emerald)',
-  },
-  installmentText: {
+  installment: {
     fontSize: '0.85rem',
     color: 'var(--text-secondary)',
-  },
-  stockStatus: {
-    fontSize: '0.9rem',
   },
   description: {
     fontSize: '0.95rem',
     color: 'var(--text-secondary)',
-    lineHeight: 1.7,
+    lineHeight: 1.6,
   },
-  purchaseActions: {
+  desktopActions: {
     display: 'flex',
-    gap: '1rem',
-    alignItems: 'center',
+    gap: '0.75rem',
+    flexWrap: 'wrap',
   },
-  quantityWrapper: {
+  qtySelector: {
     display: 'flex',
     alignItems: 'center',
     background: 'var(--bg-secondary)',
     border: '1px solid var(--border-subtle)',
-    borderRadius: 'var(--radius-md)',
-    padding: '0.25rem',
+    borderRadius: 'var(--radius-full)',
+    overflow: 'hidden',
   },
-  quantityBtn: {
-    width: '38px',
-    height: '38px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+  qtyBtn: {
+    width: '40px',
+    height: '44px',
     background: 'transparent',
     color: 'var(--text-primary)',
-  },
-  quantityNumber: {
-    minWidth: '32px',
-    textAlign: 'center',
+    fontSize: '1.1rem',
     fontWeight: 700,
-    fontSize: '1rem',
   },
-  guaranteeBox: {
-    padding: '1.25rem',
-    borderRadius: 'var(--radius-md)',
+  qtyValue: {
+    padding: '0 0.85rem',
+    fontWeight: 700,
+    fontSize: '0.95rem',
+  },
+  trustBadges: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '1rem',
-    marginTop: '0.5rem',
+    gap: '0.85rem',
+    padding: '1.25rem',
+    borderRadius: 'var(--radius-lg)',
+    background: 'var(--bg-secondary)',
+    border: '1px solid var(--border-subtle)',
   },
-  guaranteeRow: {
+  trustItem: {
     display: 'flex',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: '0.75rem',
-    fontSize: '0.875rem',
+    fontSize: '0.8rem',
+    color: 'var(--text-secondary)',
   },
-  guaranteeSub: {
-    fontSize: '0.75rem',
-    color: 'var(--text-muted)',
-    marginTop: '0.1rem',
-  },
-  specsSection: {
-    marginTop: '4rem',
+  specsCard: {
+    marginTop: '3rem',
+    padding: '2rem',
   },
   specsTitle: {
-    fontSize: '1.4rem',
-    marginBottom: '1.25rem',
+    fontSize: '1.25rem',
+    marginBottom: '1.5rem',
   },
-  specsTableWrapper: {
-    padding: '1rem',
+  specsGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+    gap: '1rem',
+  },
+  specItem: {
+    padding: '0.75rem',
     borderRadius: 'var(--radius-md)',
-  },
-  specsTable: {
-    width: '100%',
-    borderCollapse: 'collapse',
-    fontSize: '0.9rem',
-  },
-  specRowEven: {
-    background: 'rgba(255, 255, 255, 0.02)',
+    background: 'var(--bg-tertiary)',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.2rem',
   },
   specKey: {
-    padding: '0.85rem 1.25rem',
-    fontWeight: 600,
-    color: 'var(--text-secondary)',
-    width: '30%',
-    borderBottom: '1px solid var(--border-subtle)',
+    fontSize: '0.75rem',
+    fontWeight: 700,
+    color: 'var(--text-muted)',
+    textTransform: 'uppercase',
   },
-  specValue: {
-    padding: '0.85rem 1.25rem',
+  specVal: {
+    fontSize: '0.9rem',
+    fontWeight: 600,
     color: 'var(--text-primary)',
-    borderBottom: '1px solid var(--border-subtle)',
+  },
+  mobileStickyBuyBar: {
+    display: 'none',
+  },
+  loadingBox: {
+    textAlign: 'center',
+    padding: '6rem 0',
   },
   spinner: {
-    width: '40px',
-    height: '40px',
+    width: '44px',
+    height: '44px',
     border: '3px solid var(--border-subtle)',
     borderTopColor: 'var(--primary-500)',
     borderRadius: '50%',
