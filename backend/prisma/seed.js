@@ -6,18 +6,41 @@ const prisma = new PrismaClient();
 
 const isProduction = process.env.NODE_ENV === 'production';
 const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@catalogo.com';
-const adminPassword = process.env.SEED_ADMIN_PASSWORD || (isProduction ? null : 'Admin@123456');
+/** Senha que já esteve publicada no repositório: serve só para desenvolvimento. */
+const PUBLIC_PASSWORD = 'Admin@123456';
+const adminPassword = process.env.SEED_ADMIN_PASSWORD || (isProduction ? null : PUBLIC_PASSWORD);
+
+function requireStrongPassword() {
+  if (!adminPassword || adminPassword.length < 12 || adminPassword === PUBLIC_PASSWORD) {
+    throw new Error(
+      'Defina SEED_ADMIN_PASSWORD com 12+ caracteres, diferente da senha de exemplo do repositório.',
+    );
+  }
+}
+
+/** Em banco já populado nada é apagado; só a senha pública do admin é substituída. */
+async function replacePublicAdminPassword() {
+  const admin = await prisma.user.findUnique({ where: { email: adminEmail } });
+  if (!admin?.password || !(await bcrypt.compare(PUBLIC_PASSWORD, admin.password))) {
+    console.log('ℹ️ Banco já populado: seed ignorado em produção.');
+    return;
+  }
+  requireStrongPassword();
+  await prisma.user.update({
+    where: { id: admin.id },
+    data: { password: await bcrypt.hash(adminPassword, 12) },
+  });
+  console.log('🔒 Senha pública do admin substituída por SEED_ADMIN_PASSWORD.');
+}
 
 async function main() {
   // O seed apaga todos os dados. Em produção só roda em banco vazio.
   if (isProduction) {
-    if (!adminPassword || adminPassword.length < 12) {
-      throw new Error('Defina SEED_ADMIN_PASSWORD (12+ caracteres) para o seed em produção.');
-    }
     if ((await prisma.user.count()) > 0) {
-      console.log('ℹ️ Banco já populado: seed ignorado em produção.');
+      await replacePublicAdminPassword();
       return;
     }
+    requireStrongPassword();
   }
 
   console.log('🌱 Iniciando Seed do Banco de Dados NestJS...');
