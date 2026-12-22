@@ -32,7 +32,7 @@ export default function ProductDetailPage() {
       setLoading(true);
       setError(null);
       try {
-        const res = await productService.getProductById(identifier);
+        const res = await productService.getProduct(identifier);
         const prod = res.data?.product;
         setProduct(prod);
         setSelectedImage(prod?.imageUrl || '');
@@ -134,7 +134,14 @@ export default function ProductDetailPage() {
                   }}
                   aria-label={`Foto ${idx + 1}`}
                 >
-                  <img src={img} alt="" style={styles.thumbnailImg} />
+                  <img
+                    src={img}
+                    alt=""
+                    style={styles.thumbnailImg}
+                    onError={(e) => {
+                      e.currentTarget.parentElement.style.display = 'none';
+                    }}
+                  />
                 </button>
               ))}
             </div>
