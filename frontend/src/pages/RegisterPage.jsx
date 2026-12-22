@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import GoogleAuthButton from '../components/GoogleAuthButton';
-import { Lock, Mail, User, ArrowRight, Check } from 'lucide-react';
 
 export default function RegisterPage() {
   const [searchParams] = useSearchParams();
@@ -25,205 +24,93 @@ export default function RegisterPage() {
     setFormError('');
 
     if (password.length < 6) {
-      setFormError('A senha deve conter pelo menos 6 caracteres.');
+      setFormError('A senha precisa ter pelo menos 6 caracteres.');
       return;
     }
 
     if (password !== confirmPassword) {
-      setFormError('As senhas digitadas não coincidem.');
+      setFormError('As duas senhas estão diferentes.');
       return;
     }
 
     setLoading(true);
     try {
       const user = await register(name, email, password);
-      success(`Conta criada com sucesso! Seja bem-vindo, ${user.name}!`);
+      success(`Conta criada para ${user.name}.`);
       navigate(redirectPath);
     } catch (err) {
-      setFormError(err.message || 'Falha ao criar conta.');
+      setFormError(err.message || 'Não foi possível criar a conta.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={styles.container}>
-      <div className="glass-card" style={styles.card}>
-        <div style={styles.header}>
-          <h1 style={styles.title}>Criar Nova Conta</h1>
-          <p style={styles.subtitle}>
-            Cadastre-se para comprar com facilidade, acompanhar pedidos e receber ofertas exclusivas.
-          </p>
+    <div className="container auth">
+      <h1 className="page-title">Criar conta</h1>
+      <p className="lead">A conta serve só para simular compras. Use uma senha que você não usa em outros sites.</p>
+
+      <form onSubmit={handleSubmit}>
+        {formError && <p className="form-error" role="alert">{formError}</p>}
+        <div className="form-group">
+          <label className="form-label" htmlFor="name">Nome</label>
+          <input
+            id="name"
+            type="text"
+            autoComplete="name"
+            className="form-input"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
         </div>
-
-        {/* Google Sign-in */}
-        <GoogleAuthButton redirectPath={redirectPath} dividerText="ou registre-se com seu e-mail" />
-
-        {formError && (
-          <div style={styles.errorAlert}>
-            <span>{formError}</span>
-          </div>
-        )}
-
-        {/* Formulário */}
-        <form onSubmit={handleSubmit} style={styles.form}>
-          <div className="form-group">
-            <label className="form-label" htmlFor="name">Nome Completo</label>
-            <div style={styles.inputWrapper}>
-              <User size={18} style={styles.inputIcon} />
-              <input
-                id="name"
-                type="text"
-                className="form-input"
-                style={styles.inputWithIcon}
-                placeholder="Lucas Silva"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label className="form-label" htmlFor="email">E-mail</label>
-            <div style={styles.inputWrapper}>
-              <Mail size={18} style={styles.inputIcon} />
-              <input
-                id="email"
-                type="email"
-                className="form-input"
-                style={styles.inputWithIcon}
-                placeholder="seu.email@exemplo.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label className="form-label" htmlFor="password">Senha (mínimo 6 caracteres)</label>
-            <div style={styles.inputWrapper}>
-              <Lock size={18} style={styles.inputIcon} />
-              <input
-                id="password"
-                type="password"
-                className="form-input"
-                style={styles.inputWithIcon}
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label className="form-label" htmlFor="confirmPassword">Confirmar Senha</label>
-            <div style={styles.inputWrapper}>
-              <Lock size={18} style={styles.inputIcon} />
-              <input
-                id="confirmPassword"
-                type="password"
-                className="form-input"
-                style={styles.inputWithIcon}
-                placeholder="••••••••"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn btn-primary btn-lg"
-            style={styles.submitBtn}
-          >
-            <span>{loading ? 'Criando Conta...' : 'Finalizar Cadastro'}</span>
-            <ArrowRight size={18} />
-          </button>
-        </form>
-
-        <div style={styles.footerLink}>
-          <span>Já possui uma conta?</span>{' '}
-          <Link to={`/login?redirect=${encodeURIComponent(redirectPath)}`} style={styles.linkBold}>
-            Fazer Login
-          </Link>
+        <div className="form-group">
+          <label className="form-label" htmlFor="email">E-mail</label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            className="form-input"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </div>
-      </div>
+        <div className="form-group">
+          <label className="form-label" htmlFor="password">Senha (mínimo de 6 caracteres)</label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            className="form-input"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+        <div className="form-group">
+          <label className="form-label" htmlFor="confirmPassword">Repita a senha</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            autoComplete="new-password"
+            className="form-input"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            required
+          />
+        </div>
+        <button type="submit" disabled={loading} className="btn btn-primary btn-lg btn-block">
+          {loading ? 'Criando conta' : 'Criar conta'}
+        </button>
+      </form>
+
+      <GoogleAuthButton redirectPath={redirectPath} />
+
+      <p className="auth-alt">
+        Já tem conta?{' '}
+        <Link to={`/login?redirect=${encodeURIComponent(redirectPath)}`} className="link">Entrar</Link>
+      </p>
     </div>
   );
 }
-
-const styles = {
-  container: {
-    minHeight: '80vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '3rem 1.5rem',
-  },
-  card: {
-    maxWidth: '480px',
-    width: '100%',
-    padding: '2.5rem',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '1.25rem',
-  },
-  header: {
-    textAlign: 'center',
-  },
-  title: {
-    fontSize: '1.6rem',
-    marginBottom: '0.35rem',
-  },
-  subtitle: {
-    fontSize: '0.875rem',
-    color: 'var(--text-secondary)',
-    lineHeight: 1.5,
-  },
-  errorAlert: {
-    padding: '0.75rem 1rem',
-    borderRadius: 'var(--radius-md)',
-    background: 'rgba(244, 63, 94, 0.15)',
-    border: '1px solid rgba(244, 63, 94, 0.3)',
-    color: '#fb7185',
-    fontSize: '0.85rem',
-    fontWeight: 500,
-  },
-  form: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  inputWrapper: {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-  },
-  inputIcon: {
-    position: 'absolute',
-    left: '1rem',
-    color: 'var(--text-muted)',
-    pointerEvents: 'none',
-  },
-  inputWithIcon: {
-    paddingLeft: '2.75rem',
-  },
-  submitBtn: {
-    marginTop: '0.5rem',
-    width: '100%',
-  },
-  footerLink: {
-    textAlign: 'center',
-    fontSize: '0.875rem',
-    color: 'var(--text-secondary)',
-    marginTop: '0.5rem',
-  },
-  linkBold: {
-    color: 'var(--primary-400)',
-    fontWeight: 700,
-  },
-};

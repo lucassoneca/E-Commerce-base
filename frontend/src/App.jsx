@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Link, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { ToastProvider } from './context/ToastContext';
@@ -37,7 +37,7 @@ function StoreLayout({ children }) {
       <DemoBanner />
       <Navbar />
       <CartDrawer />
-      <main style={{ minHeight: 'calc(100vh - var(--header-height) - 300px)' }}>
+      <main style={{ minHeight: '70vh' }}>
         {children}
       </main>
       <Footer />
@@ -159,11 +159,10 @@ export default function App() {
                   path="*"
                   element={
                     <StoreLayout>
-                      <div className="container" style={{ padding: '5rem 1.5rem', textAlign: 'center' }}>
-                        <h2>Página Não Encontrada (404)</h2>
-                        <p style={{ color: 'var(--text-secondary)', margin: '1rem 0' }}>
-                          A rota solicitada não existe na nossa plataforma.
-                        </p>
+                      <div className="container message">
+                        <h1 className="page-title">Página não encontrada</h1>
+                        <p>O endereço pode estar errado ou a página saiu do ar.</p>
+                        <Link to="/" className="btn btn-secondary">Ver produtos</Link>
                       </div>
                     </StoreLayout>
                   }

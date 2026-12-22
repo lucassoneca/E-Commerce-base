@@ -10,7 +10,7 @@ export default function AdminRoute({ children }) {
     return (
       <div style={styles.loadingContainer}>
         <div style={styles.spinner} />
-        <p style={styles.loadingText}>Validando permissões de administrador...</p>
+        <p style={styles.loadingText}>Carregando.</p>
       </div>
     );
   }
@@ -22,11 +22,11 @@ export default function AdminRoute({ children }) {
   if (!isAdmin) {
     return (
       <div className="container" style={styles.unauthorizedContainer}>
-        <div className="glass-card" style={styles.unauthorizedCard}>
+        <div className="panel" style={styles.unauthorizedCard}>
           <div style={styles.iconWrapper}>
-            <ShieldAlert size={48} color="#f43f5e" />
+            <ShieldAlert size={48} color="var(--danger)" />
           </div>
-          <h2 style={styles.title}>Acesso Restrito ao Administrador</h2>
+          <h2 style={styles.title}>Só o administrador entra aqui</h2>
           <p style={styles.desc}>
             Esta área do sistema é exclusiva para administradores da loja.
             Sua conta atual não possui privilégios de acesso ao painel de controle.
@@ -58,7 +58,7 @@ const styles = {
     width: '40px',
     height: '40px',
     border: '3px solid var(--border-subtle)',
-    borderTopColor: 'var(--primary-500)',
+    borderTopColor: 'var(--text-primary)',
     borderRadius: '50%',
     animation: 'spin 0.8s linear infinite',
   },
@@ -87,7 +87,7 @@ const styles = {
     width: '80px',
     height: '80px',
     borderRadius: '50%',
-    background: 'rgba(244, 63, 94, 0.15)',
+    background: 'var(--bg-tertiary)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',

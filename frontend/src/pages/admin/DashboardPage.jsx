@@ -1,17 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { adminService } from '../../services/adminService';
-import {
-  DollarSign,
-  ShoppingCart,
-  Package,
-  Users,
-  TrendingUp,
-  AlertTriangle,
-  ShieldCheck,
-  ArrowRight,
-  Clock,
-} from 'lucide-react';
+import StatusBadge from '../../components/StatusBadge';
 
 export default function DashboardPage() {
   const [data, setData] = useState(null);
@@ -47,14 +37,14 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div>
-        <h2>Carregando métricas do painel...</h2>
+        <h2>Carregando.</h2>
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="glass-card" style={{ padding: '2rem', color: 'var(--accent-rose)' }}>
+      <div className="panel" style={{ padding: '2rem', color: 'var(--danger)' }}>
         <p>{error || 'Falha ao carregar dashboard.'}</p>
       </div>
     );
@@ -64,78 +54,40 @@ export default function DashboardPage() {
 
   return (
     <div style={styles.container}>
-      {/* Header do Painel */}
       <div style={styles.header}>
-        <div>
-          <h1 style={styles.title}>Visão Geral da Loja</h1>
-          <p style={styles.subtitle}>
-            Acompanhe em tempo real o desempenho de vendas, faturamento e auditoria de segurança.
-          </p>
-        </div>
+        <h1 style={styles.title}>Visão geral</h1>
         <Link to="/admin/products" className="btn btn-primary btn-sm">
-          <Package size={16} />
-          <span>+ Novo Produto</span>
+          Gerenciar produtos
         </Link>
       </div>
 
-      {/* Grid de KPIs Principais */}
-      <div style={styles.kpiGrid}>
-        {/* Receita Total */}
-        <div className="glass-card" style={styles.kpiCard}>
-          <div style={{ ...styles.kpiIcon, background: 'rgba(16, 185, 129, 0.15)' }}>
-            <DollarSign size={24} color="#10b981" />
-          </div>
-          <div>
-            <span style={styles.kpiLabel}>Receita Total Faturada</span>
-            <h3 style={styles.kpiValue}>{formatPrice(kpis.totalRevenue)}</h3>
-          </div>
+      <dl className="kpis">
+        <div>
+          <dt>Receita (simulada)</dt>
+          <dd>{formatPrice(kpis.totalRevenue)}</dd>
         </div>
-
-        {/* Total de Pedidos */}
-        <div className="glass-card" style={styles.kpiCard}>
-          <div style={{ ...styles.kpiIcon, background: 'rgba(99, 102, 241, 0.15)' }}>
-            <ShoppingCart size={24} color="#818cf8" />
-          </div>
-          <div>
-            <span style={styles.kpiLabel}>Total de Pedidos</span>
-            <h3 style={styles.kpiValue}>{kpis.totalOrders}</h3>
-          </div>
+        <div>
+          <dt>Pedidos</dt>
+          <dd>{kpis.totalOrders}</dd>
         </div>
-
-        {/* Clientes Cadastrados */}
-        <div className="glass-card" style={styles.kpiCard}>
-          <div style={{ ...styles.kpiIcon, background: 'rgba(6, 182, 212, 0.15)' }}>
-            <Users size={24} color="#06b6d4" />
-          </div>
-          <div>
-            <span style={styles.kpiLabel}>Clientes Cadastrados</span>
-            <h3 style={styles.kpiValue}>{kpis.totalCustomers}</h3>
-          </div>
+        <div>
+          <dt>Clientes</dt>
+          <dd>{kpis.totalCustomers}</dd>
         </div>
-
-        {/* Ticket Médio */}
-        <div className="glass-card" style={styles.kpiCard}>
-          <div style={{ ...styles.kpiIcon, background: 'rgba(245, 158, 11, 0.15)' }}>
-            <TrendingUp size={24} color="#f59e0b" />
-          </div>
-          <div>
-            <span style={styles.kpiLabel}>Ticket Médio por Venda</span>
-            <h3 style={styles.kpiValue}>{formatPrice(kpis.averageTicket)}</h3>
-          </div>
+        <div>
+          <dt>Ticket médio</dt>
+          <dd>{formatPrice(kpis.averageTicket)}</dd>
         </div>
-      </div>
+      </dl>
 
       {/* Grid de Seções (Estoque Baixo & Pedidos Recentes) */}
-      <div style={styles.sectionsGrid}>
+      <div className="admin-sections">
         {/* Pedidos Recentes */}
-        <div className="glass-card" style={styles.sectionCard}>
+        <div className="panel" style={styles.sectionCard}>
           <div style={styles.sectionHeader}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <ShoppingCart size={18} color="#818cf8" />
-              <h3 style={styles.sectionTitle}>Últimos Pedidos Recebidos</h3>
-            </div>
+            <h3 style={styles.sectionTitle}>Últimos pedidos</h3>
             <Link to="/admin/orders" style={styles.seeAllLink}>
-              Ver todos <ArrowRight size={14} />
+              Ver todos
             </Link>
           </div>
 
@@ -161,16 +113,16 @@ export default function DashboardPage() {
                   recentOrders.map((order) => (
                     <tr key={order.id}>
                       <td>
-                        <strong style={{ color: 'var(--primary-400)', fontFamily: 'monospace' }}>
+                        <strong style={{ color: 'var(--text-primary)' }}>
                           {order.orderNumber}
                         </strong>
                       </td>
                       <td>{order.customerName}</td>
                       <td style={{ fontWeight: 700 }}>{formatPrice(order.totalAmount)}</td>
                       <td>
-                        <span className="badge badge-success">{order.status}</span>
+                        <StatusBadge status={order.status} />
                       </td>
-                      <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <td style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                         {formatDate(order.createdAt)}
                       </td>
                     </tr>
@@ -181,22 +133,19 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Alerta de Estoque Baixo */}
-        <div className="glass-card" style={styles.sectionCard}>
+        {/* Estoque baixo */}
+        <div className="panel" style={styles.sectionCard}>
           <div style={styles.sectionHeader}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <AlertTriangle size={18} color="#f59e0b" />
-              <h3 style={styles.sectionTitle}>Alerta de Estoque Baixo</h3>
-            </div>
+            <h3 style={styles.sectionTitle}>Estoque baixo</h3>
             <Link to="/admin/products" style={styles.seeAllLink}>
-              Gerenciar <ArrowRight size={14} />
+              Gerenciar
             </Link>
           </div>
 
           <div style={styles.lowStockList}>
             {lowStockProducts.length === 0 ? (
-              <p style={{ color: 'var(--accent-emerald)', padding: '1.5rem', textAlign: 'center' }}>
-                🎉 Todos os produtos possuem estoque saudável!
+              <p style={{ color: 'var(--success)', padding: '1.5rem', textAlign: 'center' }}>
+                Nenhum produto com estoque baixo.
               </p>
             ) : (
               lowStockProducts.map((prod) => (
@@ -207,7 +156,7 @@ export default function DashboardPage() {
                     <span style={styles.lowStockCategory}>{prod.category?.name}</span>
                   </div>
                   <span className="badge badge-warning">
-                    Restam: {prod.stock} un.
+                    {prod.stock} un.
                   </span>
                 </div>
               ))
@@ -217,14 +166,11 @@ export default function DashboardPage() {
       </div>
 
       {/* Sessões e Logins Recentes (Auditoria) */}
-      <div className="glass-card" style={{ ...styles.sectionCard, marginTop: '2rem' }}>
+      <div className="panel" style={{ ...styles.sectionCard }}>
         <div style={styles.sectionHeader}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <ShieldCheck size={18} color="#06b6d4" />
-            <h3 style={styles.sectionTitle}>Últimas Autenticações & Sessões Registradas</h3>
-          </div>
+          <h3 style={styles.sectionTitle}>Últimos acessos</h3>
           <Link to="/admin/audit-logs" style={styles.seeAllLink}>
-            Ver relatório completo de auditoria <ArrowRight size={14} />
+            Ver todos
           </Link>
         </div>
 
@@ -232,12 +178,12 @@ export default function DashboardPage() {
           <table className="data-table">
             <thead>
               <tr>
-                <th>Usuário / E-mail</th>
-                <th>IP de Origem</th>
+                <th>Usuário</th>
+                <th>IP</th>
                 <th>Método</th>
-                <th>Navegador / Dispositivo</th>
+                <th>Dispositivo</th>
                 <th>Status</th>
-                <th>Data / Hora</th>
+                <th>Data</th>
               </tr>
             </thead>
             <tbody>
@@ -245,17 +191,17 @@ export default function DashboardPage() {
                 <tr key={log.id}>
                   <td>
                     <strong>{log.user?.name || log.email}</strong>
-                    <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                    <span style={{ display: 'block', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                       {log.email}
                     </span>
                   </td>
-                  <td style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>
+                  <td style={{ fontSize: '0.85rem' }}>
                     {log.ipAddress || '127.0.0.1'}
                   </td>
                   <td>
-                    <span className="badge badge-info">{log.method}</span>
+                    {log.method}
                   </td>
-                  <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <td style={{ fontSize: '0.875rem', color: 'var(--text-muted)', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {log.userAgent}
                   </td>
                   <td>
@@ -263,7 +209,7 @@ export default function DashboardPage() {
                       {log.status === 'success' ? 'Sucesso' : 'Falha'}
                     </span>
                   </td>
-                  <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  <td style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                     {formatDate(log.createdAt)}
                   </td>
                 </tr>
@@ -290,47 +236,7 @@ const styles = {
     gap: '1rem',
   },
   title: {
-    fontSize: '1.8rem',
-  },
-  subtitle: {
-    fontSize: '0.9rem',
-    color: 'var(--text-secondary)',
-    marginTop: '0.2rem',
-  },
-  kpiGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-    gap: '1.25rem',
-  },
-  kpiCard: {
-    padding: '1.5rem',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '1.25rem',
-  },
-  kpiIcon: {
-    width: '48px',
-    height: '48px',
-    borderRadius: '12px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  kpiLabel: {
-    fontSize: '0.8rem',
-    color: 'var(--text-secondary)',
-    fontWeight: 600,
-  },
-  kpiValue: {
-    fontSize: '1.5rem',
-    fontWeight: 800,
-    marginTop: '0.2rem',
-    fontFamily: 'var(--font-display)',
-  },
-  sectionsGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1.4fr 1fr',
-    gap: '1.5rem',
+    fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em',
   },
   sectionCard: {
     padding: '1.5rem',
@@ -352,7 +258,7 @@ const styles = {
     alignItems: 'center',
     gap: '0.35rem',
     fontSize: '0.85rem',
-    color: 'var(--primary-400)',
+    color: 'var(--text-primary)',
     fontWeight: 600,
   },
   tableWrapper: {
@@ -383,7 +289,7 @@ const styles = {
     lineHeight: 1.2,
   },
   lowStockCategory: {
-    fontSize: '0.75rem',
+    fontSize: '0.875rem',
     color: 'var(--text-muted)',
   },
 };

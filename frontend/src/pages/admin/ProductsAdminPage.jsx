@@ -2,16 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { productService } from '../../services/productService';
 import { useToast } from '../../context/ToastContext';
 import Modal from '../../components/Modal';
-import {
-  Plus,
-  Edit2,
-  Trash2,
-  Search,
-  Check,
-  Star,
-  Package,
-  AlertTriangle,
-} from 'lucide-react';
+import { Plus, Edit2, Trash2, Search, Star, AlertTriangle } from 'lucide-react';
 
 export default function ProductsAdminPage() {
   const [products, setProducts] = useState([]);
@@ -68,7 +59,7 @@ export default function ProductsAdminPage() {
       price: '',
       compareAtPrice: '',
       stock: '10',
-      imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80',
+      imageUrl: '',
       categoryId: categories[0]?.id || '',
       featured: false,
       tags: '',
@@ -111,10 +102,10 @@ export default function ProductsAdminPage() {
 
       if (editingProduct) {
         await productService.updateProduct(editingProduct.id, payload);
-        success('Produto atualizado com sucesso!');
+        success('Produto atualizado.');
       } else {
         await productService.createProduct(payload);
-        success('Novo produto adicionado ao catálogo com sucesso!');
+        success('Produto cadastrado.');
       }
 
       setIsModalOpen(false);
@@ -130,7 +121,7 @@ export default function ProductsAdminPage() {
     if (!productToDelete) return;
     try {
       await productService.deleteProduct(productToDelete.id);
-      success('Produto excluído com sucesso.');
+      success('Produto excluído.');
       setIsDeleteModalOpen(false);
       loadProducts();
     } catch (err) {
@@ -151,19 +142,19 @@ export default function ProductsAdminPage() {
       {/* Topo da Página */}
       <div style={styles.header}>
         <div>
-          <h1 style={styles.title}>Gerenciamento de Produtos</h1>
+          <h1 style={styles.title}>Produtos</h1>
           <p style={styles.subtitle}>
-            Adicione novos itens, edite preços, ajuste estoques e controle o catálogo visível na loja.
+            O que você mudar aqui aparece na loja na hora.
           </p>
         </div>
         <button onClick={handleOpenCreateModal} className="btn btn-primary">
           <Plus size={18} />
-          <span>Adicionar Produto</span>
+          <span>Novo produto</span>
         </button>
       </div>
 
       {/* Barra de Filtro de Busca */}
-      <div className="glass-card" style={styles.filterBar}>
+      <div className="panel" style={styles.filterBar}>
         <div style={styles.searchWrapper}>
           <Search size={18} style={styles.searchIcon} />
           <input
@@ -180,7 +171,7 @@ export default function ProductsAdminPage() {
       </div>
 
       {/* Tabela de Produtos */}
-      <div className="glass-card" style={styles.tableCard}>
+      <div className="panel" style={styles.tableCard}>
         <div style={styles.tableWrapper}>
           <table className="data-table">
             <thead>
@@ -237,11 +228,11 @@ export default function ProductsAdminPage() {
                     </td>
                     <td>
                       {product.featured ? (
-                        <span style={{ color: '#818cf8', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8rem', fontWeight: 700 }}>
-                          <Star size={14} fill="#818cf8" /> Sim
+                        <span style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.875rem', fontWeight: 700 }}>
+                          <Star size={14} fill="var(--text-muted)" /> Sim
                         </span>
                       ) : (
-                        <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Não</span>
+                        <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Não</span>
                       )}
                     </td>
                     <td style={{ textAlign: 'right' }}>
@@ -428,7 +419,7 @@ export default function ProductsAdminPage() {
         maxWidth="480px"
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', textAlign: 'center' }}>
-          <AlertTriangle size={48} color="#f43f5e" style={{ margin: '0 auto' }} />
+          <AlertTriangle size={48} color="var(--danger)" style={{ margin: '0 auto' }} />
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.6 }}>
             Tem certeza de que deseja excluir permanentemente o produto{' '}
             <strong style={{ color: 'var(--text-primary)' }}>"{productToDelete?.name}"</strong>?
@@ -462,7 +453,7 @@ const styles = {
     gap: '1rem',
   },
   title: {
-    fontSize: '1.8rem',
+    fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em',
   },
   subtitle: {
     fontSize: '0.9rem',
@@ -494,8 +485,8 @@ const styles = {
     width: '100%',
     padding: '0.6rem 1rem 0.6rem 2.6rem',
     background: 'var(--bg-secondary)',
-    border: '1px solid var(--border-subtle)',
-    borderRadius: 'var(--radius-full)',
+    border: '1px solid var(--border-strong)',
+    borderRadius: 'var(--radius-md)',
     color: 'var(--text-primary)',
     fontSize: '0.875rem',
   },
@@ -527,7 +518,7 @@ const styles = {
     lineHeight: 1.3,
   },
   productSlug: {
-    fontSize: '0.75rem',
+    fontSize: '0.875rem',
     color: 'var(--text-muted)',
     display: 'block',
   },

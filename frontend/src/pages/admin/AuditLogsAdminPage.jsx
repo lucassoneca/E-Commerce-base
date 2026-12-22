@@ -1,16 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
 import { useToast } from '../../context/ToastContext';
-import {
-  ShieldCheck,
-  Search,
-  CheckCircle,
-  XCircle,
-  Globe,
-  Smartphone,
-  Laptop,
-  Calendar,
-} from 'lucide-react';
+import { Search, CheckCircle, XCircle } from 'lucide-react';
 
 export default function AuditLogsAdminPage() {
   const [logs, setLogs] = useState([]);
@@ -55,15 +46,15 @@ export default function AuditLogsAdminPage() {
       {/* Header */}
       <div style={styles.header}>
         <div>
-          <h1 style={styles.title}>Auditoria de Acessos & Logins</h1>
+          <h1 style={styles.title}>Acessos</h1>
           <p style={styles.subtitle}>
-            Trilha de auditoria completa registrando cada autenticação, endereço IP, dispositivo e integridade das sessões.
+            Cada tentativa de login, com IP, dispositivo e resultado.
           </p>
         </div>
       </div>
 
       {/* Barra de Filtros */}
-      <div className="glass-card" style={styles.filterBar}>
+      <div className="panel" style={styles.filterBar}>
         <div style={styles.searchWrapper}>
           <Search size={18} style={styles.searchIcon} />
           <input
@@ -81,32 +72,32 @@ export default function AuditLogsAdminPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             style={styles.statusSelect}
           >
-            <option value="">Todos os Status de Login</option>
-            <option value="success">Apenas Sucessos (Success)</option>
-            <option value="failed">Apenas Falhas (Failed)</option>
+            <option value="">Todos os resultados</option>
+            <option value="success">Só com sucesso</option>
+            <option value="failed">Só com falha</option>
           </select>
         </div>
       </div>
 
       {/* Tabela de Auditoria */}
-      <div className="glass-card" style={styles.tableCard}>
+      <div className="panel" style={styles.tableCard}>
         <div style={styles.tableWrapper}>
           <table className="data-table">
             <thead>
               <tr>
-                <th>Usuário / E-mail</th>
+                <th>Usuário</th>
                 <th>Endereço IP</th>
-                <th>Método de Login</th>
-                <th>Dispositivo & Agente</th>
+                <th>Método</th>
+                <th>Dispositivo</th>
                 <th>Resultado</th>
-                <th>Data & Horário</th>
+                <th>Data</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
                   <td colSpan={6} style={{ textAlign: 'center', padding: '3rem' }}>
-                    Consultando registros de auditoria no banco...
+                    Carregando acessos...
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
@@ -120,22 +111,22 @@ export default function AuditLogsAdminPage() {
                   <tr key={log.id}>
                     <td>
                       <div>
-                        <strong>{log.user?.name || 'Tentativa Externa'}</strong>
-                        <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                        <strong>{log.user?.name || 'Sem conta'}</strong>
+                        <span style={{ display: 'block', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                           {log.email}
                         </span>
                       </div>
                     </td>
                     <td>
-                      <span style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: 'var(--primary-400)' }}>
+                      <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>
                         {log.ipAddress || '127.0.0.1'}
                       </span>
                     </td>
                     <td>
-                      <span className="badge badge-primary">{log.method}</span>
+                      {log.method}
                     </td>
                     <td>
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={log.userAgent}>
+                      <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={log.userAgent}>
                         {log.userAgent}
                       </span>
                     </td>
@@ -146,11 +137,11 @@ export default function AuditLogsAdminPage() {
                         </span>
                       ) : (
                         <span className="badge badge-danger" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <XCircle size={12} /> Falha de Senha
+                          <XCircle size={12} /> Falha
                         </span>
                       )}
                     </td>
-                    <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                    <td style={{ fontSize: '0.875rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                       {formatDate(log.createdAt)}
                     </td>
                   </tr>
@@ -176,7 +167,7 @@ const styles = {
     alignItems: 'center',
   },
   title: {
-    fontSize: '1.8rem',
+    fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em',
   },
   subtitle: {
     fontSize: '0.9rem',
@@ -208,8 +199,8 @@ const styles = {
     width: '100%',
     padding: '0.6rem 1rem 0.6rem 2.6rem',
     background: 'var(--bg-secondary)',
-    border: '1px solid var(--border-subtle)',
-    borderRadius: 'var(--radius-full)',
+    border: '1px solid var(--border-strong)',
+    borderRadius: 'var(--radius-md)',
     color: 'var(--text-primary)',
     fontSize: '0.875rem',
   },
@@ -221,7 +212,7 @@ const styles = {
   statusSelect: {
     padding: '0.6rem 1rem',
     background: 'var(--bg-secondary)',
-    border: '1px solid var(--border-subtle)',
+    border: '1px solid var(--border-strong)',
     borderRadius: 'var(--radius-md)',
     color: 'var(--text-primary)',
     fontSize: '0.875rem',

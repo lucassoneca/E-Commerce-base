@@ -9,7 +9,7 @@ export function CartProvider({ children }) {
     return saved ? JSON.parse(saved) : [];
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const { success, warning } = useToast();
+  const { warning } = useToast();
 
   useEffect(() => {
     localStorage.setItem('nexus_cart', JSON.stringify(cartItems));
@@ -29,7 +29,6 @@ export function CartProvider({ children }) {
         }
 
         updated[existingIndex].quantity = newQty;
-        success(`Quantidade de ${product.name} atualizada no carrinho!`);
         return updated;
       }
 
@@ -38,7 +37,6 @@ export function CartProvider({ children }) {
         return prevItems;
       }
 
-      success(`${product.name} adicionado ao carrinho!`);
       return [
         ...prevItems,
         {

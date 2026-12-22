@@ -22,7 +22,7 @@ function requireStrongPassword() {
 async function replacePublicAdminPassword() {
   const admin = await prisma.user.findUnique({ where: { email: adminEmail } });
   if (!admin?.password || !(await bcrypt.compare(PUBLIC_PASSWORD, admin.password))) {
-    console.log('ℹ️ Banco já populado: seed ignorado em produção.');
+    console.log('ℹ️ Banco já populado: nenhum dado será apagado.');
     return;
   }
   requireStrongPassword();
@@ -33,11 +33,159 @@ async function replacePublicAdminPassword() {
   console.log('🔒 Senha pública do admin substituída por SEED_ADMIN_PASSWORD.');
 }
 
+/** Catálogo de demonstração. As fotos ficam em frontend/public/produtos. */
+const PHOTOS = `${process.env.STORE_URL || 'https://lojalucas.vercel.app'}/produtos`;
+const photos = (...names) => names.map((name) => `${PHOTOS}/${name}.webp`);
+
+const CATEGORIES = [
+  { name: 'Celulares', oldName: 'Smartphones & Tablets', slug: 'smartphones-tablets', description: 'Celulares e tablets.', icon: 'Smartphone' },
+  { name: 'Notebooks', oldName: 'Notebooks & Computadores', slug: 'notebooks-computadores', description: 'Notebooks e computadores.', icon: 'Laptop' },
+  { name: 'Fones', oldName: 'Áudio & Fones', slug: 'audio-fones', description: 'Fones de ouvido.', icon: 'Headphones' },
+  { name: 'Relógios', oldName: 'Smartwatches & Wearables', slug: 'smartwatches-wearables', description: 'Relógios inteligentes.', icon: 'Watch' },
+  { name: 'Teclados e mouses', oldName: 'Acessórios & Periféricos', slug: 'acessorios-perifericos', description: 'Teclados e mouses.', icon: 'Keyboard' },
+  { name: 'Casa inteligente', oldName: 'Casa Inteligente', slug: 'casa-inteligente', description: 'Iluminação e automação.', icon: 'Home' },
+];
+
+/** `oldSlug` e `oldName` identificam o item do seed anterior num banco já populado. */
+const PRODUCTS = [
+  {
+    oldSlug: 'iphone-16-pro-max-256gb-titanio-negro',
+    oldName: 'iPhone 16 Pro Max 256GB Titânio Negro',
+    category: 'smartphones-tablets',
+    data: {
+      name: 'iPhone 16 Pro Max',
+      slug: 'iphone-16-pro-max',
+      description: 'Corpo de titânio na cor deserto, 256 GB e zoom óptico de 5x.',
+      price: 8999,
+      compareAtPrice: null,
+      stock: 15,
+      featured: false,
+      tags: 'apple,iphone,celular',
+    },
+    photos: photos('iphone-16-pro-max'),
+    specs: { Tela: '6,9 polegadas, 120 Hz', Chip: 'A18 Pro', Armazenamento: '256 GB', Câmeras: '48 MP principal, 48 MP ultra-angular e 12 MP teleobjetiva' },
+  },
+  {
+    oldSlug: 'macbook-pro-16-m3-max-36gb-1tb-space-black',
+    oldName: 'MacBook Pro 16" M3 Max 36GB 1TB Space Black',
+    category: 'notebooks-computadores',
+    data: {
+      name: 'MacBook Pro 13 M1',
+      slug: 'macbook-pro-13-m1',
+      description: 'Notebook de 1,4 kg com chip M1 e Touch Bar.',
+      price: 6499,
+      compareAtPrice: null,
+      stock: 8,
+      featured: false,
+      tags: 'macbook,apple,notebook,m1',
+    },
+    photos: photos('macbook-pro-13-m1'),
+    specs: { Tela: '13,3 polegadas, 2560 x 1600', Chip: 'M1, CPU e GPU de 8 núcleos', Memória: '8 GB', Armazenamento: 'SSD de 256 GB', Peso: '1,4 kg' },
+  },
+  {
+    oldSlug: 'sony-wh-1000xm5-headphone-noise-cancelling',
+    oldName: 'Sony WH-1000XM5 Headphone Noise Cancelling',
+    category: 'audio-fones',
+    data: {
+      name: 'Sony WH-1000XM3',
+      slug: 'sony-wh-1000xm3',
+      description: 'Fone sem fio que cancela o ruído de avião, ônibus e escritório. Dobra e vem com estojo.',
+      price: 1499,
+      compareAtPrice: 1799,
+      stock: 20,
+      featured: false,
+      tags: 'sony,fone,bluetooth,headphone',
+    },
+    photos: photos('sony-wh-1000xm3-1', 'sony-wh-1000xm3-2', 'sony-wh-1000xm3-3'),
+    specs: { Bateria: '30 horas com cancelamento de ruído', Conexão: 'Bluetooth ou cabo P2', Recarga: 'USB-C', Peso: '255 g' },
+  },
+  {
+    oldSlug: 'apple-watch-ultra-2-titanio-49mm-gps-cellular',
+    oldName: 'Apple Watch Ultra 2 Titânio 49mm GPS + Cellular',
+    category: 'smartwatches-wearables',
+    data: {
+      name: 'Apple Watch Ultra 2',
+      slug: 'apple-watch-ultra-2',
+      description: 'Relógio para trilha e mergulho, com GPS de dupla frequência e tela legível no sol.',
+      price: 5499,
+      compareAtPrice: null,
+      stock: 12,
+      featured: false,
+      tags: 'apple,relogio,smartwatch',
+    },
+    photos: photos('apple-watch-ultra-2'),
+    specs: { Caixa: 'Titânio, 49 mm', Tela: 'Até 3.000 nits', Água: 'Resistente até 100 m', Bateria: 'Até 36 horas' },
+  },
+  {
+    oldSlug: 'teclado-mecanico-keychron-q1-pro-custom-wireless',
+    oldName: 'Teclado Mecânico Keychron Q1 Pro Custom Wireless',
+    category: 'acessorios-perifericos',
+    data: {
+      name: 'Keychron K8',
+      slug: 'keychron-k8',
+      description: 'Teclado mecânico sem o bloco numérico, para sobrar espaço para o mouse. Funciona com até três aparelhos.',
+      price: 799,
+      compareAtPrice: null,
+      stock: 18,
+      featured: false,
+      tags: 'teclado,mecanico,keychron',
+    },
+    photos: photos('keychron-k8-1', 'keychron-k8-2'),
+    specs: { Formato: '87 teclas, sem numérico', Conexão: 'Bluetooth ou cabo USB-C', Sistemas: 'Windows e macOS' },
+  },
+  {
+    oldSlug: 'logitech-mx-master-3s-wireless-performance',
+    oldName: 'Mouse Logitech MX Master 3S Wireless Performance',
+    category: 'acessorios-perifericos',
+    data: {
+      name: 'Logitech MX Master 3S',
+      slug: 'logitech-mx-master-3s',
+      description: 'Mouse sem fio com cliques silenciosos, roda lateral para rolar na horizontal e sensor que funciona até no vidro.',
+      price: 589,
+      compareAtPrice: 699,
+      stock: 30,
+      featured: true,
+      tags: 'mouse,logitech,ergonomico',
+    },
+    photos: photos('logitech-mx-master-3s-1', 'logitech-mx-master-3s-2', 'logitech-mx-master-3s-3'),
+    specs: { Sensor: '8.000 DPI', Bateria: 'Até 70 dias', Conexão: 'Bluetooth ou receptor USB', Peso: '141 g' },
+  },
+];
+
+function productRecord({ data, photos: images, specs }) {
+  return { ...data, imageUrl: images[0], gallery: JSON.stringify(images), specs: JSON.stringify(specs) };
+}
+
+/**
+ * Leva um banco já populado para o catálogo atual. Só mexe em itens que ainda têm
+ * o nome original do seed: o que foi renomeado ou criado no painel fica como está.
+ */
+async function refreshDemoCatalog() {
+  await prisma.$transaction(async (tx) => {
+    for (const { slug, name, oldName, description } of CATEGORIES) {
+      await tx.category.updateMany({ where: { slug, name: oldName }, data: { name, description } });
+    }
+    for (const product of PRODUCTS) {
+      const current = await tx.product.findFirst({ where: { slug: product.oldSlug, name: product.oldName } });
+      if (!current) continue;
+      // O estoque atual é mantido: ele reflete os pedidos já simulados.
+      const { stock, ...record } = productRecord(product);
+      await tx.product.update({ where: { id: current.id }, data: record });
+      await tx.orderItem.updateMany({
+        where: { productId: current.id, order: { orderNumber: 'ORD-982341' } },
+        data: { productName: record.name, productImage: record.imageUrl },
+      });
+      console.log(`🔄 Produto de demonstração atualizado: ${record.name}`);
+    }
+  });
+}
+
 async function main() {
   // O seed apaga todos os dados. Em produção só roda em banco vazio.
   if (isProduction) {
     if ((await prisma.user.count()) > 0) {
       await replacePublicAdminPassword();
+      await refreshDemoCatalog();
       return;
     }
     requireStrongPassword();
@@ -98,156 +246,16 @@ async function main() {
   });
 
   // 4. Categorias
-  const categoriesData = [
-    { name: 'Smartphones & Tablets', slug: 'smartphones-tablets', description: 'Smartphones premium e tablets.', icon: 'Smartphone' },
-    { name: 'Notebooks & Computadores', slug: 'notebooks-computadores', description: 'Laptops e computadores profissionais.', icon: 'Laptop' },
-    { name: 'Áudio & Fones', slug: 'audio-fones', description: 'Fones com cancelamento de ruído.', icon: 'Headphones' },
-    { name: 'Smartwatches & Wearables', slug: 'smartwatches-wearables', description: 'Relógios inteligentes e fitness.', icon: 'Watch' },
-    { name: 'Acessórios & Periféricos', slug: 'acessorios-perifericos', description: 'Teclados mecânicos e mouses.', icon: 'Keyboard' },
-    { name: 'Casa Inteligente', slug: 'casa-inteligente', description: 'Iluminação e automação residencial.', icon: 'Home' },
-  ];
-
   const categories = {};
-  for (const cat of categoriesData) {
-    const created = await prisma.category.create({ data: cat });
-    categories[cat.slug] = created.id;
+  for (const { oldName, ...category } of CATEGORIES) {
+    categories[category.slug] = (await prisma.category.create({ data: category })).id;
   }
 
   // 5. Produtos
-  const productsData = [
-    {
-      name: 'iPhone 16 Pro Max 256GB Titânio Negro',
-      slug: 'iphone-16-pro-max-256gb-titanio-negro',
-      description: 'Design refinado em titânio de grau aeroespacial, chip A18 Pro com poder gráfico incomparável, sistema de câmera quádrupla de 48MP com zoom óptico 5x.',
-      price: 8999.00,
-      compareAtPrice: 9999.00,
-      stock: 15,
-      imageUrl: 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=800&auto=format&fit=crop&q=80',
-      gallery: JSON.stringify([
-        'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=800&auto=format&fit=crop&q=80'
-      ]),
-      featured: true,
-      rating: 4.9,
-      reviewsCount: 38,
-      tags: 'apple,iphone,smartphone,titânio,promocao',
-      specs: JSON.stringify({
-        'Tela': '6.9" Super Retina XDR OLED ProMotion 120Hz',
-        'Processador': 'Apple A18 Pro (3nm)',
-        'Armazenamento': '256GB NVMe',
-        'Câmeras': '48MP Principal + 48MP Ultra-Wide + 12MP Telefoto 5x',
-      }),
-      categoryId: categories['smartphones-tablets'],
-    },
-    {
-      name: 'MacBook Pro 16" M3 Max 36GB 1TB Space Black',
-      slug: 'macbook-pro-16-m3-max-36gb-1tb-space-black',
-      description: 'A máquina definitiva para desenvolvedores e criadores. Equipado com a arquitetura revolucionária do chip M3 Max e tela Liquid Retina XDR de 120Hz.',
-      price: 18499.00,
-      compareAtPrice: 19999.00,
-      stock: 8,
-      imageUrl: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&auto=format&fit=crop&q=80',
-      gallery: JSON.stringify([
-        'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&auto=format&fit=crop&q=80'
-      ]),
-      featured: true,
-      rating: 5.0,
-      reviewsCount: 24,
-      tags: 'macbook,apple,notebook,laptop,m3',
-      specs: JSON.stringify({
-        'Processador': 'Apple M3 Max (CPU 14-core, GPU 30-core)',
-        'Memória': '36GB RAM Unificada',
-        'Armazenamento': '1TB SSD Ultra-rápido',
-      }),
-      categoryId: categories['notebooks-computadores'],
-    },
-    {
-      name: 'Sony WH-1000XM5 Headphone Noise Cancelling',
-      slug: 'sony-wh-1000xm5-headphone-noise-cancelling',
-      description: 'Líder em cancelamento de ruído ativo com processador V1 integrado, áudio de alta resolução LDAC sem perdas e 30 horas de bateria.',
-      price: 2199.00,
-      compareAtPrice: 2499.00,
-      stock: 20,
-      imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80',
-      gallery: JSON.stringify([
-        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80'
-      ]),
-      featured: true,
-      rating: 4.8,
-      reviewsCount: 45,
-      tags: 'sony,fone,audio,anc,bluetooth',
-      specs: JSON.stringify({
-        'Cancelamento de Ruído': 'Processador Integrado V1 + QN1',
-        'Bateria': 'Até 30 horas com ANC',
-      }),
-      categoryId: categories['audio-fones'],
-    },
-    {
-      name: 'Apple Watch Ultra 2 Titânio 49mm GPS + Cellular',
-      slug: 'apple-watch-ultra-2-titanio-49mm-gps-cellular',
-      description: 'O relógio mais resistente da Apple. Caixa de titânio de 49mm, tela de 3000 nits com cristal de safira e GPS de dupla frequência.',
-      price: 5499.00,
-      compareAtPrice: 6299.00,
-      stock: 12,
-      imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80',
-      gallery: JSON.stringify([
-        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80'
-      ]),
-      featured: false,
-      rating: 4.9,
-      reviewsCount: 19,
-      tags: 'smartwatch,apple,relogio,ultra',
-      specs: JSON.stringify({
-        'Material': 'Titânio Aeroespacial 49mm',
-        'Resistência': 'Resistente à água até 100m',
-      }),
-      categoryId: categories['smartwatches-wearables'],
-    },
-    {
-      name: 'Teclado Mecânico Keychron Q1 Pro Custom Wireless',
-      slug: 'teclado-mecanico-keychron-q1-pro-custom-wireless',
-      description: 'Corpo em alumínio CNC usinado, switches hotswap lubrificados de fábrica e suporte VIA/QMK.',
-      price: 1499.00,
-      compareAtPrice: 1699.00,
-      stock: 18,
-      imageUrl: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&auto=format&fit=crop&q=80',
-      gallery: JSON.stringify([
-        'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&auto=format&fit=crop&q=80'
-      ]),
-      featured: false,
-      rating: 4.9,
-      reviewsCount: 31,
-      tags: 'teclado,mecanico,keychron,custom',
-      specs: JSON.stringify({
-        'Estrutura': 'Alumínio CNC Double-Gasket',
-        'Conexão': 'Bluetooth 5.1 + USB-C',
-      }),
-      categoryId: categories['acessorios-perifericos'],
-    },
-    {
-      name: 'Mouse Logitech MX Master 3S Wireless Performance',
-      slug: 'logitech-mx-master-3s-wireless-performance',
-      description: 'Sensor óptico de 8000 DPI com rastreamento em vidro, rolagem MagSpeed silenciosa e até 70 dias de bateria.',
-      price: 589.00,
-      compareAtPrice: 699.00,
-      stock: 30,
-      imageUrl: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=800&auto=format&fit=crop&q=80',
-      gallery: JSON.stringify([
-        'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=800&auto=format&fit=crop&q=80'
-      ]),
-      featured: false,
-      rating: 4.9,
-      reviewsCount: 52,
-      tags: 'mouse,logitech,ergonomico',
-      specs: JSON.stringify({
-        'Sensor': 'Darkfield 8000 DPI',
-        'Bateria': 'Recarregável Li-Po 500 mAh',
-      }),
-      categoryId: categories['acessorios-perifericos'],
-    }
-  ];
-
-  for (const prod of productsData) {
-    await prisma.product.create({ data: prod });
+  for (const product of PRODUCTS) {
+    await prisma.product.create({
+      data: { ...productRecord(product), categoryId: categories[product.category] },
+    });
   }
 
   // 6. Pedido Demonstrativo com Rastreamento Completo

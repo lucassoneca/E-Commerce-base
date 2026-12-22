@@ -26,7 +26,7 @@ function loadGoogleScript() {
  * Botão oficial do Google. Envia ao backend apenas o ID token assinado, que é
  * verificado lá. Sem VITE_GOOGLE_CLIENT_ID, a opção não aparece.
  */
-export default function GoogleAuthButton({ redirectPath = '/', dividerText }) {
+export default function GoogleAuthButton({ redirectPath = '/' }) {
   const container = useRef(null);
   const { loginWithGoogle } = useAuth();
   const { success, error } = useToast();
@@ -37,7 +37,7 @@ export default function GoogleAuthButton({ redirectPath = '/', dividerText }) {
   onCredential.current = async ({ credential }) => {
     try {
       const user = await loginWithGoogle(credential);
-      success(`Bem-vindo, ${user.name}!`);
+      success(`Você entrou como ${user.name}.`);
       navigate(redirectPath);
     } catch (err) {
       error(err.message || 'Falha na autenticação com o Google.');
@@ -72,20 +72,5 @@ export default function GoogleAuthButton({ redirectPath = '/', dividerText }) {
 
   if (!CLIENT_ID) return null;
 
-  return (
-    <>
-      <div ref={container} style={styles.button} />
-      {dividerText && (
-        <div style={styles.divider}>
-          <span style={styles.dividerText}>{dividerText}</span>
-        </div>
-      )}
-    </>
-  );
+  return <div ref={container} style={{ marginTop: 16, minHeight: 44 }} />;
 }
-
-const styles = {
-  button: { display: 'flex', justifyContent: 'center', minHeight: 44 },
-  divider: { textAlign: 'center', margin: '0.5rem 0' },
-  dividerText: { fontSize: '0.75rem', color: 'var(--text-muted)' },
-};

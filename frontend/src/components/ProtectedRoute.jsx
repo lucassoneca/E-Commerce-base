@@ -10,7 +10,7 @@ export default function ProtectedRoute({ children }) {
     return (
       <div style={styles.loadingContainer}>
         <div style={styles.spinner} />
-        <p style={styles.loadingText}>Verificando autenticação e permissões...</p>
+        <p style={styles.loadingText}>Carregando.</p>
       </div>
     );
   }
@@ -35,7 +35,7 @@ const styles = {
     width: '40px',
     height: '40px',
     border: '3px solid var(--border-subtle)',
-    borderTopColor: 'var(--primary-500)',
+    borderTopColor: 'var(--text-primary)',
     borderRadius: '50%',
     animation: 'spin 0.8s linear infinite',
   },

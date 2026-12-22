@@ -3,17 +3,7 @@ import { orderService } from '../../services/orderService';
 import { trackingService } from '../../services/trackingService';
 import { useToast } from '../../context/ToastContext';
 import Modal from '../../components/Modal';
-import {
-  Truck,
-  Package,
-  Search,
-  MapPin,
-  Edit2,
-  PlusCircle,
-  CheckCircle,
-  ExternalLink,
-  Copy,
-} from 'lucide-react';
+import { Package, Search, Edit2, PlusCircle, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function TrackingAdminPage() {
@@ -86,7 +76,7 @@ export default function TrackingAdminPage() {
     setSubmitting(true);
     try {
       await trackingService.updateTracking(selectedOrder.id, trackingForm);
-      success('Informações de envio e transportadora atualizadas!');
+      success('Envio atualizado.');
       setIsEditModalOpen(false);
       loadOrders();
     } catch (err) {
@@ -102,7 +92,7 @@ export default function TrackingAdminPage() {
     setSubmitting(true);
     try {
       await trackingService.addTrackingEvent(selectedOrder.id, eventForm);
-      success('Nova movimentação registrada com sucesso na linha do tempo do cliente!');
+      success('Movimentação publicada.');
       setIsEventModalOpen(false);
       loadOrders();
     } catch (err) {
@@ -126,9 +116,9 @@ export default function TrackingAdminPage() {
         return <span className="badge badge-primary">Saiu para Entrega</span>;
       case 'IN_TRANSIT':
       case 'COLLECTED':
-        return <span className="badge badge-info">Em Trânsito</span>;
+        return <span className="badge badge-info">Em trânsito</span>;
       default:
-        return <span className="badge badge-warning">Em Separação</span>;
+        return <span className="badge badge-warning">Em separação</span>;
     }
   };
 
@@ -137,15 +127,15 @@ export default function TrackingAdminPage() {
       {/* Header */}
       <div style={styles.header}>
         <div>
-          <h1 style={styles.title}>Gestão de Envios & Rastreamento</h1>
+          <h1 style={styles.title}>Envios</h1>
           <p style={styles.subtitle}>
-            Monitore o despacho logístico, atribua códigos de rastreamento das transportadoras e publique atualizações de rota.
+            Edite o código e a transportadora, ou publique uma movimentação para o cliente.
           </p>
         </div>
       </div>
 
       {/* Barra de Filtros */}
-      <div className="glass-card" style={styles.filterBar}>
+      <div className="panel" style={styles.filterBar}>
         <div style={styles.searchWrapper}>
           <Search size={18} style={styles.searchIcon} />
           <input
@@ -162,18 +152,18 @@ export default function TrackingAdminPage() {
       </div>
 
       {/* Tabela de Envios */}
-      <div className="glass-card" style={styles.tableCard}>
+      <div className="panel" style={styles.tableCard}>
         <div style={styles.tableWrapper}>
           <table className="data-table">
             <thead>
               <tr>
                 <th>Pedido</th>
-                <th>Cliente & Destino</th>
+                <th>Cliente e destino</th>
                 <th>Transportadora</th>
-                <th>Código de Rastreio</th>
-                <th>Status da Entrega</th>
+                <th>Código de rastreio</th>
+                <th>Situação</th>
                 <th>Previsão</th>
-                <th style={{ textAlign: 'right' }}>Ações Logísticas</th>
+                <th style={{ textAlign: 'right' }}>Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -193,13 +183,13 @@ export default function TrackingAdminPage() {
                 filteredOrders.map((order) => (
                   <tr key={order.id}>
                     <td>
-                      <strong style={{ color: 'var(--primary-400)', fontFamily: 'monospace' }}>
+                      <strong style={{ color: 'var(--text-primary)' }}>
                         {order.orderNumber}
                       </strong>
                     </td>
                     <td>
                       <strong>{order.customerName}</strong>
-                      <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                      <span style={{ display: 'block', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                         {order.shippingAddress?.city}/{order.shippingAddress?.state}
                       </span>
                     </td>
@@ -210,13 +200,13 @@ export default function TrackingAdminPage() {
                     </td>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                        <span style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--accent-emerald)' }}>
+                        <span style={{ fontWeight: 600 }}>
                           {order.trackingCode || 'Sem código'}
                         </span>
                       </div>
                     </td>
                     <td>{getShippingBadge(order.shippingStatus)}</td>
-                    <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <td style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
                       {order.estimatedDelivery || '3 dias úteis'}
                     </td>
                     <td style={{ textAlign: 'right' }}>
@@ -238,11 +228,10 @@ export default function TrackingAdminPage() {
                         </button>
                         <button
                           onClick={() => handleOpenEventModal(order)}
-                          className="btn btn-primary btn-sm"
-                          title="Despachar Nova Movimentação na Linha do Tempo"
+                          className="btn btn-secondary btn-sm"
+                          title="Publicar movimentação" aria-label="Publicar movimentação"
                         >
                           <PlusCircle size={14} />
-                          <span>+ Evento</span>
                         </button>
                       </div>
                     </td>
@@ -335,11 +324,11 @@ export default function TrackingAdminPage() {
       <Modal
         isOpen={isEventModalOpen}
         onClose={() => setIsEventModalOpen(false)}
-        title={`Despachar Nova Movimentação - ${selectedOrder?.orderNumber}`}
+        title={`Nova movimentação, ${selectedOrder?.orderNumber}`}
       >
         <form onSubmit={handleAddEvent} style={styles.modalForm}>
           <div className="form-group">
-            <label className="form-label" htmlFor="ev-title">Título do Evento Logístico *</label>
+            <label className="form-label" htmlFor="ev-title">Título *</label>
             <input
               id="ev-title"
               type="text"
@@ -382,7 +371,7 @@ export default function TrackingAdminPage() {
               Cancelar
             </button>
             <button type="submit" disabled={submitting} className="btn btn-primary">
-              {submitting ? 'Publicando...' : 'Publicar Movimentação na Timeline'}
+              {submitting ? 'Publicando...' : 'Publicar movimentação'}
             </button>
           </div>
         </form>
@@ -403,7 +392,7 @@ const styles = {
     alignItems: 'center',
   },
   title: {
-    fontSize: '1.8rem',
+    fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em',
   },
   subtitle: {
     fontSize: '0.9rem',
@@ -435,8 +424,8 @@ const styles = {
     width: '100%',
     padding: '0.6rem 1rem 0.6rem 2.6rem',
     background: 'var(--bg-secondary)',
-    border: '1px solid var(--border-subtle)',
-    borderRadius: 'var(--radius-full)',
+    border: '1px solid var(--border-strong)',
+    borderRadius: 'var(--radius-md)',
     color: 'var(--text-primary)',
     fontSize: '0.875rem',
   },

@@ -1,210 +1,63 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import confetti from 'canvas-confetti';
 import { orderService } from '../services/orderService';
-import {
-  CheckCircle2,
-  PackageCheck,
-  ShoppingBag,
-  Truck,
-  ArrowRight,
-  ShieldCheck,
-} from 'lucide-react';
+import { formatPayment, formatPrice } from '../utils/format';
 
 export default function OrderSuccessPage() {
   const { id } = useParams();
   const [order, setOrder] = useState(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    confetti({
-      particleCount: 120,
-      spread: 70,
-      origin: { y: 0.6 },
-    });
-
-    async function loadOrder() {
-      try {
-        const res = await orderService.getOrderById(id);
-        setOrder(res.data?.order);
-      } catch (err) {
-        console.error('Erro ao buscar pedido:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    if (id) loadOrder();
+    window.scrollTo(0, 0);
+    orderService
+      .getOrderById(id)
+      .then((res) => setOrder(res.data?.order))
+      .catch((err) => console.error('Erro ao buscar pedido:', err));
   }, [id]);
 
-  const formatPrice = (val) =>
-    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
+  const address = order?.shippingAddress;
 
   return (
-    <div className="container" style={styles.container}>
-      <div className="glass-card" style={styles.card}>
-        <div style={styles.iconWrapper}>
-          <CheckCircle2 size={56} color="#34d399" />
-        </div>
+    <div className="container page">
+      <h1 className="page-title">Pedido de exemplo criado</h1>
+      <p className="lead">
+        É assim que a compra terminaria. O pagamento foi simulado: nada foi cobrado e nada será entregue.
+      </p>
 
-        <h1 style={styles.title}>Pedido de Exemplo Criado</h1>
-        <p style={styles.subtitle}>
-          É assim que a compra terminaria. O pagamento foi simulado: nada foi cobrado e nada será entregue.
-        </p>
-
-        {order && (
-          <div style={styles.orderDetails} className="glass-card-static">
-            <div style={styles.detailRow}>
-              <span style={styles.detailLabel}>Número do Pedido:</span>
-              <strong style={styles.orderNumber}>{order.orderNumber}</strong>
+      {order && (
+        <>
+          <dl className="facts">
+            <div>
+              <dt>Pedido</dt>
+              <dd>{order.orderNumber}</dd>
             </div>
-
             {order.trackingCode && (
-              <div style={styles.detailRow}>
-                <span style={styles.detailLabel}>Código de Rastreio:</span>
-                <strong style={{ color: 'var(--accent-emerald)', fontFamily: 'monospace' }}>
-                  {order.trackingCode}
-                </strong>
+              <div>
+                <dt>Código de rastreio</dt>
+                <dd>{order.trackingCode}</dd>
               </div>
             )}
-
-            <div style={styles.detailRow}>
-              <span style={styles.detailLabel}>Pagamento simulado:</span>
-              <span className="badge badge-success">{order.paymentMethod}</span>
+            <div>
+              <dt>Pagamento simulado</dt>
+              <dd>{formatPayment(order.paymentMethod)}</dd>
             </div>
-
-            <div style={styles.detailRow}>
-              <span style={styles.detailLabel}>Total simulado:</span>
-              <strong style={styles.orderTotal}>{formatPrice(order.totalAmount)}</strong>
+            <div>
+              <dt>Total</dt>
+              <dd>{formatPrice(order.totalAmount)}</dd>
             </div>
-
-            {order.shippingAddress && (
-              <div style={styles.addressBlock}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                  <Truck size={16} /> <strong>Endereço de Envio:</strong>
-                </div>
-                <p style={styles.addressText}>
-                  {order.shippingAddress.street}, {order.shippingAddress.number}
-                  {order.shippingAddress.complement ? ` - ${order.shippingAddress.complement}` : ''} <br />
-                  {order.shippingAddress.neighborhood} - {order.shippingAddress.city}/{order.shippingAddress.state} - CEP: {order.shippingAddress.zipCode}
-                </p>
+            {address && (
+              <div>
+                <dt>Entrega</dt>
+                <dd>{address.street}, {address.number}, {address.city}/{address.state}</dd>
               </div>
             )}
-          </div>
-        )}
-
-        <div style={styles.actions}>
-          {order?.orderNumber && (
-            <Link
-              to={`/tracking/${order.orderNumber}`}
-              className="btn btn-primary btn-lg"
-              style={{ width: '100%' }}
-            >
-              <Truck size={20} />
-              <span>Ver Rastreio de Exemplo</span>
-            </Link>
-          )}
-
-          <Link to="/my-orders" className="btn btn-secondary" style={{ width: '100%' }}>
-            <PackageCheck size={18} />
-            <span>Ver Meus Pedidos</span>
-          </Link>
-        </div>
-
-        <div style={styles.securitySeal}>
-          <ShieldCheck size={16} style={{ color: 'var(--accent-emerald)' }} />
-          <span>Demonstração: nenhum e-mail foi enviado</span>
-        </div>
-      </div>
+          </dl>
+          <p style={{ marginTop: 40, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            <Link to={`/tracking/${order.orderNumber}`} className="btn btn-primary">Ver rastreio</Link>
+            <Link to="/my-orders" className="btn btn-secondary">Meus pedidos</Link>
+          </p>
+        </>
+      )}
     </div>
   );
 }
-
-const styles = {
-  container: {
-    minHeight: '75vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '3rem 1.5rem',
-  },
-  card: {
-    maxWidth: '540px',
-    width: '100%',
-    padding: '2.5rem',
-    textAlign: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '1.25rem',
-  },
-  iconWrapper: {
-    width: '88px',
-    height: '88px',
-    borderRadius: '50%',
-    background: 'rgba(16, 185, 129, 0.15)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: '1.6rem',
-    lineHeight: 1.2,
-  },
-  subtitle: {
-    fontSize: '0.9rem',
-    color: 'var(--text-secondary)',
-    lineHeight: 1.6,
-  },
-  orderDetails: {
-    width: '100%',
-    padding: '1.25rem',
-    borderRadius: 'var(--radius-md)',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.75rem',
-    textAlign: 'left',
-  },
-  detailRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    fontSize: '0.875rem',
-  },
-  detailLabel: {
-    color: 'var(--text-secondary)',
-  },
-  orderNumber: {
-    color: 'var(--primary-400)',
-    fontFamily: 'monospace',
-    fontSize: '0.95rem',
-  },
-  orderTotal: {
-    fontSize: '1.1rem',
-    color: 'var(--text-primary)',
-  },
-  addressBlock: {
-    borderTop: '1px solid var(--border-subtle)',
-    paddingTop: '0.75rem',
-    fontSize: '0.8rem',
-  },
-  addressText: {
-    color: 'var(--text-secondary)',
-    lineHeight: 1.4,
-  },
-  actions: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.75rem',
-    width: '100%',
-    marginTop: '0.5rem',
-  },
-  securitySeal: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '0.4rem',
-    fontSize: '0.75rem',
-    color: 'var(--text-muted)',
-  },
-};

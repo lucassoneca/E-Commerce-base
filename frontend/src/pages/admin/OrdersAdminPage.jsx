@@ -1,15 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { orderService } from '../../services/orderService';
+import { formatPayment } from '../../utils/format';
 import { useToast } from '../../context/ToastContext';
-import {
-  ShoppingCart,
-  Search,
-  Truck,
-  CreditCard,
-  Calendar,
-  Eye,
-  CheckCircle,
-} from 'lucide-react';
+import { Search } from 'lucide-react';
 
 export default function OrdersAdminPage() {
   const [orders, setOrders] = useState([]);
@@ -40,7 +33,7 @@ export default function OrdersAdminPage() {
   const handleStatusChange = async (orderId, newStatus) => {
     try {
       await orderService.updateOrderStatus(orderId, newStatus);
-      success(`Status do pedido atualizado para "${newStatus}"!`);
+      success('Situação do pedido atualizada.');
       setOrders((prev) =>
         prev.map((ord) => (ord.id === orderId ? { ...ord, status: newStatus } : ord))
       );
@@ -67,15 +60,15 @@ export default function OrdersAdminPage() {
       {/* Header */}
       <div style={styles.header}>
         <div>
-          <h1 style={styles.title}>Gerenciamento de Pedidos</h1>
+          <h1 style={styles.title}>Pedidos</h1>
           <p style={styles.subtitle}>
-            Acompanhe as vendas da loja, controle envio de mercadorias e altere status de entregas.
+            Mude a situação de um pedido direto na tabela.
           </p>
         </div>
       </div>
 
       {/* Barra de Filtros */}
-      <div className="glass-card" style={styles.filterBar}>
+      <div className="panel" style={styles.filterBar}>
         <div style={styles.searchWrapper}>
           <Search size={18} style={styles.searchIcon} />
           <input
@@ -93,18 +86,18 @@ export default function OrdersAdminPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             style={styles.statusSelect}
           >
-            <option value="">Todos os Status</option>
-            <option value="PAID">Pagos (PAID)</option>
-            <option value="PROCESSING">Em Separação (PROCESSING)</option>
-            <option value="SHIPPED">Enviados (SHIPPED)</option>
-            <option value="COMPLETED">Entregues (COMPLETED)</option>
-            <option value="CANCELLED">Cancelados (CANCELLED)</option>
+            <option value="">Todas as situações</option>
+            <option value="PAID">Pagos</option>
+            <option value="PROCESSING">Em separação</option>
+            <option value="SHIPPED">Enviados</option>
+            <option value="COMPLETED">Entregues</option>
+            <option value="CANCELLED">Cancelados</option>
           </select>
         </div>
       </div>
 
       {/* Tabela de Pedidos */}
-      <div className="glass-card" style={styles.tableCard}>
+      <div className="panel" style={styles.tableCard}>
         <div style={styles.tableWrapper}>
           <table className="data-table">
             <thead>
@@ -114,7 +107,7 @@ export default function OrdersAdminPage() {
                 <th>Itens</th>
                 <th>Total</th>
                 <th>Pagamento</th>
-                <th>Status do Pedido</th>
+                <th>Situação</th>
                 <th>Data</th>
               </tr>
             </thead>
@@ -135,13 +128,13 @@ export default function OrdersAdminPage() {
                 orders.map((order) => (
                   <tr key={order.id}>
                     <td>
-                      <strong style={{ color: 'var(--primary-400)', fontFamily: 'monospace' }}>
+                      <strong style={{ color: 'var(--text-primary)' }}>
                         {order.orderNumber}
                       </strong>
                     </td>
                     <td>
                       <strong>{order.customerName}</strong>
-                      <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                      <span style={{ display: 'block', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                         {order.customerEmail}
                       </span>
                     </td>
@@ -154,33 +147,33 @@ export default function OrdersAdminPage() {
                       {formatPrice(order.totalAmount)}
                     </td>
                     <td>
-                      <span className="badge badge-primary">{order.paymentMethod}</span>
+                      {formatPayment(order.paymentMethod)}
                     </td>
                     <td>
                       <select
                         value={order.status}
                         onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                        style={{
+                        style={{ 
                           ...styles.orderStatusSelect,
                           borderColor:
                             order.status === 'PAID' || order.status === 'COMPLETED'
-                              ? 'var(--accent-emerald)'
+                              ? 'var(--success)'
                               : order.status === 'SHIPPED'
-                              ? 'var(--accent-cyan)'
+                              ? 'var(--info)'
                               : order.status === 'CANCELLED'
-                              ? 'var(--accent-rose)'
-                              : 'var(--accent-amber)',
+                              ? 'var(--danger)'
+                              : 'var(--warning)',
                         }}
                       >
-                        <option value="PENDING">PENDING</option>
-                        <option value="PAID">PAID</option>
-                        <option value="PROCESSING">PROCESSING</option>
-                        <option value="SHIPPED">SHIPPED</option>
-                        <option value="COMPLETED">COMPLETED</option>
-                        <option value="CANCELLED">CANCELLED</option>
+                        <option value="PENDING">Pendente</option>
+                        <option value="PAID">Pago</option>
+                        <option value="PROCESSING">Em separação</option>
+                        <option value="SHIPPED">Enviado</option>
+                        <option value="COMPLETED">Entregue</option>
+                        <option value="CANCELLED">Cancelado</option>
                       </select>
                     </td>
-                    <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    <td style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                       {formatDate(order.createdAt)}
                     </td>
                   </tr>
@@ -206,7 +199,7 @@ const styles = {
     alignItems: 'center',
   },
   title: {
-    fontSize: '1.8rem',
+    fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em',
   },
   subtitle: {
     fontSize: '0.9rem',
@@ -238,8 +231,8 @@ const styles = {
     width: '100%',
     padding: '0.6rem 1rem 0.6rem 2.6rem',
     background: 'var(--bg-secondary)',
-    border: '1px solid var(--border-subtle)',
-    borderRadius: 'var(--radius-full)',
+    border: '1px solid var(--border-strong)',
+    borderRadius: 'var(--radius-md)',
     color: 'var(--text-primary)',
     fontSize: '0.875rem',
   },
@@ -251,7 +244,7 @@ const styles = {
   statusSelect: {
     padding: '0.6rem 1rem',
     background: 'var(--bg-secondary)',
-    border: '1px solid var(--border-subtle)',
+    border: '1px solid var(--border-strong)',
     borderRadius: 'var(--radius-md)',
     color: 'var(--text-primary)',
     fontSize: '0.875rem',
@@ -269,7 +262,7 @@ const styles = {
     background: 'var(--bg-tertiary)',
     border: '1px solid',
     color: 'var(--text-primary)',
-    fontSize: '0.8rem',
+    fontSize: '0.875rem',
     fontWeight: 700,
     cursor: 'pointer',
   },

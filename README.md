@@ -73,6 +73,10 @@ Os testes usam um banco separado (`nexus_test`) no mesmo PostgreSQL e também ro
 ## Publicando
 
 1. **Banco:** crie um PostgreSQL (Neon ou Supabase, por exemplo).
-2. **API (Render):** use o `backend/render.yaml` e defina `DATABASE_URL`, `CORS_ORIGIN` (endereço do front-end; o padrão é o desta loja) e `SEED_ADMIN_PASSWORD` (12+ caracteres). O seed só roda com o banco vazio.
+2. **API (Render):** use o `backend/render.yaml` e defina `DATABASE_URL`, `CORS_ORIGIN` (endereço do front-end; o padrão é o desta loja) e `SEED_ADMIN_PASSWORD` (12+ caracteres). Em banco já populado o seed não apaga nada: só atualiza os produtos de exemplo que ainda têm o nome original.
 3. **Front-end (Vercel):** publique a pasta `frontend` com `VITE_API_URL=https://sua-api/api`. Use `VITE_DEMO_MODE=true` para mostrar o atalho da conta de cliente.
 4. **Google (opcional):** crie um ID de cliente OAuth e defina `GOOGLE_CLIENT_ID` na API e `VITE_GOOGLE_CLIENT_ID` no front-end.
+
+## Fotos
+
+As fotos dos produtos são do Wikimedia Commons, redimensionadas. O autor e a licença (CC BY ou CC BY-SA) aparecem na página de cada produto e em [`photoCredits.js`](frontend/src/data/photoCredits.js). As marcas pertencem aos seus donos.
