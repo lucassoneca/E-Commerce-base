@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import {
   Injectable,
   BadRequestException,
@@ -5,7 +6,11 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { getPagination } from '../common/pagination';
 import { CreateOrderDto } from './dto/create-order.dto';
+
+const FREE_SHIPPING_CENTS = 500_00;
+const SHIPPING_CENTS = 29_90;
 
 @Injectable()
 export class OrdersService {
@@ -17,21 +22,29 @@ export class OrdersService {
       throw new NotFoundException('Usuário autenticado não encontrado.');
     }
 
-    const productIds = dto.items.map((i) => i.productId);
+    // Junta linhas repetidas do mesmo produto antes de conferir o estoque.
+    const quantities = new Map<string, number>();
+    for (const { productId, quantity } of dto.items) {
+      quantities.set(productId, (quantities.get(productId) ?? 0) + quantity);
+    }
+    const items = [...quantities].map(([productId, quantity]) => ({ productId, quantity }));
+
+    const productIds = items.map((i) => i.productId);
     const dbProducts = await this.prisma.product.findMany({
       where: { id: { in: productIds } },
     });
 
-    if (dbProducts.length !== dto.items.length) {
+    if (dbProducts.length !== items.length) {
       throw new BadRequestException('Um ou mais produtos do pedido não existem no catálogo.');
     }
 
     const productMap = new Map(dbProducts.map((p) => [p.id, p]));
 
-    let subtotal = 0;
+    // Soma em centavos para não acumular erro de ponto flutuante.
+    let subtotalCents = 0;
     const orderItemsData = [];
 
-    for (const item of dto.items) {
+    for (const item of items) {
       const product = productMap.get(item.productId);
 
       if (product.stock < item.quantity) {
@@ -40,8 +53,8 @@ export class OrdersService {
         );
       }
 
-      const itemTotal = product.price * item.quantity;
-      subtotal += itemTotal;
+      const itemCents = Math.round(product.price * 100) * item.quantity;
+      subtotalCents += itemCents;
 
       orderItemsData.push({
         productId: product.id,
@@ -49,15 +62,17 @@ export class OrdersService {
         productPrice: product.price,
         productImage: product.imageUrl,
         quantity: item.quantity,
-        total: itemTotal,
+        total: itemCents / 100,
       });
     }
 
-    const shippingFee = subtotal >= 500 ? 0.0 : 29.9;
-    const totalAmount = subtotal + shippingFee;
-    const randomSuffix = Math.floor(Math.random() * 900 + 100);
-    const orderNumber = `ORD-${Date.now().toString().slice(-6)}${randomSuffix.toString().slice(0, 2)}`;
-    const trackingCode = `NX${Date.now().toString().slice(-6)}${randomSuffix}BR`;
+    const shippingCents = subtotalCents >= FREE_SHIPPING_CENTS ? 0 : SHIPPING_CENTS;
+    const subtotal = subtotalCents / 100;
+    const shippingFee = shippingCents / 100;
+    const totalAmount = (subtotalCents + shippingCents) / 100;
+    // Aleatórios de verdade: a consulta de rastreio é pública e não pode ser enumerável.
+    const orderNumber = `ORD-${randomBytes(5).toString('hex').toUpperCase()}`;
+    const trackingCode = `NX${randomBytes(5).toString('hex').toUpperCase()}BR`;
 
     // Evento inicial da linha do tempo de rastreamento
     const initialTrackingHistory = [
@@ -114,13 +129,22 @@ export class OrdersService {
         },
       });
 
-      for (const item of dto.items) {
-        await tx.product.update({
-          where: { id: item.productId },
+      // Baixa condicional: se outra compra levou o estoque depois da checagem acima,
+      // nenhuma linha é alterada e a transação inteira é desfeita. A ordem fixa por
+      // id evita deadlock entre pedidos com os mesmos produtos.
+      const ordered = [...items].sort((a, b) => a.productId.localeCompare(b.productId));
+      for (const item of ordered) {
+        const { count } = await tx.product.updateMany({
+          where: { id: item.productId, stock: { gte: item.quantity } },
           data: {
             stock: { decrement: item.quantity },
           },
         });
+        if (count === 0) {
+          throw new BadRequestException(
+            `Estoque insuficiente para "${productMap.get(item.productId).name}".`,
+          );
+        }
       }
 
       return newOrder;
@@ -133,8 +157,8 @@ export class OrdersService {
     };
   }
 
-  async findMyOrders(userId: string, page = 1, limit = 10) {
-    const skip = (page - 1) * limit;
+  async findMyOrders(userId: string, rawPage = 1, rawLimit = 10) {
+    const { page, limit, skip } = getPagination(rawPage, rawLimit, 10);
 
     const [orders, total] = await Promise.all([
       this.prisma.order.findMany({
@@ -188,17 +212,17 @@ export class OrdersService {
     };
   }
 
-  async findAllAdmin(page = 1, limit = 20, status?: string, search?: string) {
-    const skip = (page - 1) * limit;
+  async findAllAdmin(rawPage = 1, rawLimit = 20, status?: string, search?: string) {
+    const { page, limit, skip } = getPagination(rawPage, rawLimit, 20);
     const where: any = {};
 
     if (status) where.status = status;
     if (search) {
       where.OR = [
-        { orderNumber: { contains: search } },
-        { customerName: { contains: search } },
-        { customerEmail: { contains: search } },
-        { trackingCode: { contains: search } },
+        { orderNumber: { contains: search, mode: 'insensitive' } },
+        { customerName: { contains: search, mode: 'insensitive' } },
+        { customerEmail: { contains: search, mode: 'insensitive' } },
+        { trackingCode: { contains: search, mode: 'insensitive' } },
       ];
     }
 

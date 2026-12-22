@@ -1,4 +1,4 @@
-import { apiRequest } from './api';
+import { apiRequest, toQuery } from './api';
 
 export const adminService = {
   async getDashboardStats() {
@@ -6,9 +6,7 @@ export const adminService = {
   },
 
   async getAuditLogs(params = {}) {
-    const query = new URLSearchParams(params).toString();
-    const queryString = query ? `?${query}` : '';
-    return await apiRequest(`/admin/audit-logs${queryString}`);
+    return await apiRequest(`/admin/audit-logs${toQuery(params)}`);
   },
 };
 

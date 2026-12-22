@@ -1,9 +1,25 @@
+require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 
 const prisma = new PrismaClient();
 
+const isProduction = process.env.NODE_ENV === 'production';
+const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@catalogo.com';
+const adminPassword = process.env.SEED_ADMIN_PASSWORD || (isProduction ? null : 'Admin@123456');
+
 async function main() {
+  // O seed apaga todos os dados. Em produção só roda em banco vazio.
+  if (isProduction) {
+    if (!adminPassword || adminPassword.length < 12) {
+      throw new Error('Defina SEED_ADMIN_PASSWORD (12+ caracteres) para o seed em produção.');
+    }
+    if ((await prisma.user.count()) > 0) {
+      console.log('ℹ️ Banco já populado: seed ignorado em produção.');
+      return;
+    }
+  }
+
   console.log('🌱 Iniciando Seed do Banco de Dados NestJS...');
 
   // 1. Limpar dados existentes
@@ -20,13 +36,13 @@ async function main() {
 
   // 2. Criar Usuários Padrão
   const salt = await bcrypt.genSalt(12);
-  const adminPasswordHash = await bcrypt.hash('Admin@123456', salt);
+  const adminPasswordHash = await bcrypt.hash(adminPassword, salt);
   const customerPasswordHash = await bcrypt.hash('Cliente@123456', salt);
 
   const admin = await prisma.user.create({
     data: {
       name: 'Administrador Master',
-      email: 'admin@catalogo.com',
+      email: adminEmail,
       password: adminPasswordHash,
       role: 'admin',
       avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -43,7 +59,7 @@ async function main() {
     },
   });
 
-  console.log(`👤 Admin: ${admin.email} | Senha: Admin@123456`);
+  console.log(`👤 Admin: ${admin.email} | Senha: ${isProduction ? '(definida em SEED_ADMIN_PASSWORD)' : adminPassword}`);
   console.log(`👤 Cliente: ${customer.email} | Senha: Cliente@123456`);
 
   // 3. Log de Auditoria

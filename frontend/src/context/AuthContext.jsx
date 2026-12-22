@@ -52,13 +52,8 @@ export function AuthProvider({ children }) {
     return userData;
   };
 
-  const loginWithGoogle = async (googleUser) => {
-    const response = await authService.googleLogin(
-      googleUser.name,
-      googleUser.email,
-      googleUser.googleId,
-      googleUser.avatarUrl
-    );
+  const loginWithGoogle = async (credential) => {
+    const response = await authService.googleLogin(credential);
     const { user: userData, token: authToken } = response.data;
     saveAuthData(userData, authToken);
     return userData;

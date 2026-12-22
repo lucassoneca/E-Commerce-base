@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { getPagination } from '../common/pagination';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { QueryProductDto, CreateCategoryDto } from './dto/query-product.dto';
@@ -21,24 +22,19 @@ export class ProductsService {
   constructor(private prisma: PrismaService) {}
 
   async findAll(query: QueryProductDto) {
-    const page = parseInt(query.page || '1', 10);
-    const limit = parseInt(query.limit || '12', 10);
-    const skip = (page - 1) * limit;
-    const where: any = {};
+    const { page, limit, skip } = getPagination(Number(query.page), Number(query.limit), 12);
+    // Cada filtro entra em AND: busca e categoria usam OR e não podem se sobrescrever.
+    const where: any = { AND: [] };
 
     if (query.search) {
-      where.OR = [
-        { name: { contains: query.search } },
-        { description: { contains: query.search } },
-        { tags: { contains: query.search } },
-      ];
+      const contains = { contains: query.search, mode: 'insensitive' };
+      where.AND.push({ OR: [{ name: contains }, { description: contains }, { tags: contains }] });
     }
 
     if (query.category && query.category !== 'all') {
-      where.OR = [
-        { categoryId: query.category },
-        { category: { slug: query.category } },
-      ];
+      where.AND.push({
+        OR: [{ categoryId: query.category }, { category: { slug: query.category } }],
+      });
     }
 
     if (query.minPrice !== undefined || query.maxPrice !== undefined) {

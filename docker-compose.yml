@@ -1,0 +1,23 @@
+# PostgreSQL para desenvolvimento e testes. Porta 5433 para não conflitar com
+# um Postgres já instalado na máquina.
+name: nexus-store
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: nexus
+      POSTGRES_DB: nexus
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - nexus-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus -d nexus"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  nexus-db:

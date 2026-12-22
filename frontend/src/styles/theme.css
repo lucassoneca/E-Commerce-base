@@ -46,6 +46,7 @@
 
   /* Fontes */
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-sans);
   --font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
 }
 

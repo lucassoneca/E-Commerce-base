@@ -2,6 +2,13 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateTrackingDto, AddTrackingEventDto } from './dto/update-tracking.dto';
 
+/** A consulta é pública: mostra só o primeiro nome e a inicial ("Lucas S."). */
+function maskName(name: string): string {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  const last = rest.at(-1);
+  return last ? `${first} ${last[0]}.` : first;
+}
+
 @Injectable()
 export class TrackingService {
   constructor(private prisma: PrismaService) {}
@@ -36,7 +43,7 @@ export class TrackingService {
       shippingStatus: order.shippingStatus || 'PREPARING',
       status: order.status,
       estimatedDelivery: order.estimatedDelivery || 'Em até 3 dias úteis',
-      customerName: order.customerName,
+      customerName: maskName(order.customerName),
       customerCityState: order.shippingAddress
         ? `${JSON.parse(order.shippingAddress).city} - ${JSON.parse(order.shippingAddress).state}`
         : null,

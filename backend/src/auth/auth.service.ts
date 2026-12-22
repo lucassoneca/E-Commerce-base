@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { GoogleAuthDto } from './dto/google-auth.dto';
+import { GoogleTokenVerifier } from './google-token.verifier';
 import * as bcrypt from 'bcryptjs';
 import { Request } from 'express';
 
@@ -17,6 +18,7 @@ export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
+    private googleVerifier: GoogleTokenVerifier,
   ) {}
 
   private async recordAuditLog(
@@ -27,11 +29,8 @@ export class AuthService {
     status = 'success',
   ) {
     try {
-      const ipAddress =
-        (req.headers['x-forwarded-for'] as string)?.split(',')[0] ||
-        req.socket?.remoteAddress ||
-        req.ip ||
-        '127.0.0.1';
+      // req.ip respeita "trust proxy"; ler X-Forwarded-For direto permitiria forjar o IP.
+      const ipAddress = req.ip || 'desconhecido';
 
       const userAgent = req.headers['user-agent'] || 'NestJS-Client';
 
@@ -129,31 +128,27 @@ export class AuthService {
   }
 
   async googleAuth(dto: GoogleAuthDto, req: Request) {
-    const email = dto.email.toLowerCase().trim();
+    const profile = await this.googleVerifier.verify(dto.credential);
 
-    let user = await this.prisma.user.findFirst({
-      where: {
-        OR: [{ googleId: dto.googleId }, { email }],
-      },
-    });
+    let user = await this.prisma.user.findUnique({ where: { googleId: profile.googleId } });
 
-    if (user) {
-      if (!user.googleId || !user.avatarUrl) {
-        user = await this.prisma.user.update({
-          where: { id: user.id },
-          data: {
-            googleId: user.googleId || dto.googleId,
-            avatarUrl: user.avatarUrl || dto.avatarUrl,
-          },
-        });
+    if (!user) {
+      // Não vincula automaticamente a uma conta com senha: o cadastro não confirma
+      // e-mail, então o dono da conta existente pode não ser o dono do e-mail.
+      const sameEmail = await this.prisma.user.findUnique({ where: { email: profile.email } });
+      if (sameEmail) {
+        await this.recordAuditLog(profile.email, req, sameEmail.id, 'google', 'blocked');
+        throw new ConflictException('Já existe uma conta com este e-mail. Entre com sua senha.');
       }
-    } else {
+
       user = await this.prisma.user.create({
         data: {
-          name: dto.name,
-          email,
-          googleId: dto.googleId,
-          avatarUrl: dto.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(dto.name)}`,
+          name: profile.name,
+          email: profile.email,
+          googleId: profile.googleId,
+          avatarUrl:
+            profile.avatarUrl ||
+            `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(profile.name)}`,
           role: 'customer',
         },
       });

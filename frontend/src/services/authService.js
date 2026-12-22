@@ -15,10 +15,10 @@ export const authService = {
     });
   },
 
-  async googleLogin(name, email, googleId, avatarUrl) {
+  async googleLogin(credential) {
     return await apiRequest('/auth/google', {
       method: 'POST',
-      body: { name, email, googleId, avatarUrl },
+      body: { credential },
     });
   },
 

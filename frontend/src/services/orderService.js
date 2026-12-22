@@ -1,4 +1,4 @@
-import { apiRequest } from './api';
+import { apiRequest, toQuery } from './api';
 
 export const orderService = {
   /**
@@ -12,9 +12,7 @@ export const orderService = {
   },
 
   async getMyOrders(params = {}) {
-    const query = new URLSearchParams(params).toString();
-    const queryString = query ? `?${query}` : '';
-    return await apiRequest(`/orders/my-orders${queryString}`);
+    return await apiRequest(`/orders/my-orders${toQuery(params)}`);
   },
 
   async getOrderById(id) {
@@ -23,9 +21,7 @@ export const orderService = {
 
   // Métodos Administrativos
   async getAllOrders(params = {}) {
-    const query = new URLSearchParams(params).toString();
-    const queryString = query ? `?${query}` : '';
-    return await apiRequest(`/orders/admin/all${queryString}`);
+    return await apiRequest(`/orders/admin/all${toQuery(params)}`);
   },
 
   async updateOrderStatus(id, status) {

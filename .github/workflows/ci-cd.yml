@@ -1,4 +1,4 @@
-name: CI/CD Pipeline - NEXUS Store
+name: CI
 
 on:
   push:
@@ -14,6 +14,20 @@ jobs:
     defaults:
       run:
         working-directory: ./backend
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: nexus
+          POSTGRES_PASSWORD: nexus
+          POSTGRES_DB: nexus
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U nexus"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - name: Checkout do Código
@@ -32,10 +46,13 @@ jobs:
       - name: Gerar Prisma Client
         run: npx prisma generate
         env:
-          DATABASE_URL: "file:./ci.db"
+          DATABASE_URL: "postgresql://nexus:nexus@localhost:5433/nexus"
 
       - name: Validar e Compilar TypeScript (Build)
         run: npm run build
+
+      - name: Testes (unitários e integração com PostgreSQL)
+        run: npm test
 
   # 2. Pipeline do Frontend React Vite
   frontend-build-test:

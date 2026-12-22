@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { getPagination } from '../common/pagination';
 
 @Injectable()
 export class AdminService {
@@ -72,15 +73,15 @@ export class AdminService {
     };
   }
 
-  async getAuditLogs(page = 1, limit = 20, status?: string, method?: string, search?: string) {
-    const skip = (page - 1) * limit;
+  async getAuditLogs(rawPage = 1, rawLimit = 20, status?: string, method?: string, search?: string) {
+    const { page, limit, skip } = getPagination(rawPage, rawLimit, 20);
     const where: any = {};
 
     if (status) where.status = status;
     if (method) where.method = method;
     if (search) {
       where.OR = [
-        { email: { contains: search } },
+        { email: { contains: search, mode: 'insensitive' } },
         { ipAddress: { contains: search } },
       ];
     }

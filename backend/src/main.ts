@@ -1,62 +1,27 @@
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { ValidationPipe, Logger } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import helmet from 'helmet';
+import { AppModule } from './app.module';
+import { configureApp } from './app.setup';
 
 async function bootstrap() {
-  const logger = new Logger('NestBootstrap');
-  const app = await NestFactory.create(AppModule);
+  const app = configureApp(await NestFactory.create<NestExpressApplication>(AppModule));
 
-  // 1. Prefixo Global para todas as rotas da API (/api/...)
-  app.setGlobalPrefix('api');
-
-  // 2. Proteção de Cabeçalhos HTTP com Helmet
-  app.use(
-    helmet({
-      contentSecurityPolicy: false,
-      crossOriginEmbedderPolicy: false,
-    }),
-  );
-
-  // 3. CORS com suporte a credenciais e origens autorizadas
-  app.enableCors({
-    origin: true,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
-  });
-
-  // 4. Pipe Global de Validação Estrita de DTOs com class-validator
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      transformOptions: { enableImplicitConversion: true },
-      forbidNonWhitelisted: false,
-    }),
-  );
-
-  // 5. Documentação Interativa Swagger / OpenAPI
-  const config = new DocumentBuilder()
-    .setTitle('NEXUS Store - API Enterprise (NestJS)')
-    .setDescription(
-      'Documentação oficial e interativa dos endpoints RESTful do Catálogo e E-commerce comercial NEXUS Store.',
-    )
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('NEXUS Store API')
+    .setDescription('Catálogo, pedidos, rastreamento e administração da NEXUS Store.')
     .setVersion('2.0.0')
     .addBearerAuth()
     .build();
-
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
+  SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, swaggerConfig));
 
   const port = process.env.PORT || 5000;
   await app.listen(port);
 
-  logger.log(`🚀 Servidor NestJS rodando com sucesso na porta ${port}`);
-  logger.log(`📚 Documentação Swagger OpenAPI: http://localhost:${port}/api/docs`);
-  logger.log(`📦 Catálogo de Produtos: http://localhost:${port}/api/products`);
-  logger.log(`🚚 Rastreamento de Encomendas: http://localhost:${port}/api/tracking/ORD-982341`);
+  const logger = new Logger('Bootstrap');
+  logger.log(`API em http://localhost:${port}/api`);
+  logger.log(`Documentação em http://localhost:${port}/api/docs`);
 }
 
 bootstrap();

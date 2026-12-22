@@ -1,106 +1,76 @@
-# 🛍️ NEXUS Store - Catálogo & E-commerce Comercial Full-Stack
+# NEXUS Store
 
-Plataforma profissional de catálogo de vendas e e-commerce de alto padrão, desenvolvida com separação estrita entre **Frontend** e **Backend**, arquitetura em camadas (**Clean / Layered Architecture**), ORM moderno (**Prisma ORM** com suporte a PostgreSQL/SQLite), autenticação **JWT com controle de acesso baseado em funções (RBAC)**, trilha de auditoria completa de logins/sessões, e conformidade com as diretrizes de segurança **OWASP Top 10**.
+E-commerce full stack com catálogo, checkout, rastreamento de entrega e painel administrativo.
 
----
+**Back-end:** NestJS, TypeScript, PostgreSQL, Prisma, JWT · **Front-end:** React 18, Vite · **Testes:** Jest, Supertest
 
-## 🔐 Credenciais Padrão Pré-configuradas
+![Catálogo da loja](docs/catalogo.jpg)
 
-| Perfil | E-mail | Senha | Acesso / Permissões |
-| :--- | :--- | :--- | :--- |
-| **Administrador Master** | `admin@catalogo.com` | `Admin@123456` | Acesso total ao painel restrito `/admin` (Dashboard, CRUD de produtos, gestão de pedidos e logs de auditoria). |
-| **Cliente Comprador** | `cliente@exemplo.com` | `Cliente@123456` | Navegação pública, carrinho, checkout protegido e acompanhamento de compras em `/my-orders`. |
-| **Google Sign-In** | *(Botão de 1 clique)* | *(OAuth Token)* | Autenticação instantânea com perfil do Google. |
+| Painel administrativo | Rastreamento |
+|---|---|
+| ![Painel com receita, pedidos e estoque](docs/admin.jpg) | ![Linha do tempo da entrega](docs/rastreio.jpg) |
 
----
+> Projeto de portfólio: o pagamento e a transportadora são simulados. Nenhuma cobrança é feita.
 
-## 🏗️ Arquitetura do Projeto
+## Decisões técnicas
+
+- **O servidor calcula os valores.** Preço, frete e total saem do banco; o que o navegador enviar é ignorado.
+- **Estoque seguro com compras simultâneas.** A baixa só acontece se ainda houver unidades (`UPDATE ... WHERE stock >= quantidade`), dentro da transação. Em 8 compras simultâneas da última unidade, só uma é aceita.
+- **Login com Google verificado no servidor.** O front-end envia só o ID token; a API confere assinatura, destinatário e e-mail verificado. Uma conta com senha nunca é vinculada automaticamente.
+- **Configuração insegura impede a API de subir.** Segredo JWT ausente, curto ou de exemplo é recusado, assim como CORS aberto em produção.
+- **Rastreamento público sem dados pessoais.** Códigos aleatórios, nome abreviado e sem endereço ou e-mail.
+- **Outras proteções:** senhas com bcrypt (custo 12), 15 tentativas de login a cada 15 minutos por IP, 120 requisições por minuto no geral, Helmet e auditoria de acessos.
+
+## Estrutura
 
 ```text
-catalog-store/
-├── backend/                        # API RESTful Node.js + Express
-│   ├── prisma/
-│   │   ├── schema.prisma           # Esquemas de Banco: User, LoginLog, Product, Category, Order, OrderItem
-│   │   └── seed.js                 # Seed com admin, categorias e produtos com fotos HD
-│   ├── src/
-│   │   ├── config/                 # Prisma client singleton, variáveis de ambiente seguras
-│   │   ├── controllers/            # Auth, Product, Order, Admin
-│   │   ├── middlewares/            # RateLimiter (Global + Auth), JWT Auth, AdminRBAC, ErrorHandler, Zod Validator
-│   │   ├── routes/                 # authRoutes, productRoutes, orderRoutes, adminRoutes
-│   │   ├── services/               # Regras de negócio, cálculo seguro de valores, auditoria
-│   │   ├── utils/                  # Bcrypt password hashing, JWT generator, Api standard response
-│   │   ├── app.js                  # Express com Helmet, CORS restrito e Rate Limiting
-│   │   └── server.js               # Servidor HTTP com Graceful Shutdown
-│   ├── .env.example
-│   └── package.json
-│
-└── frontend/                       # SPA React 18 + Vite
-    ├── src/
-    │   ├── components/             # Navbar, Footer, ProductCard, CartDrawer, Modal, GoogleAuth, ProtectedRoute, AdminLayout
-    │   ├── context/                # AuthContext (JWT/Google), CartContext (frete/estoque), ToastContext, ThemeContext
-    │   ├── pages/                  # Catalog, ProductDetail, Checkout, Login, Register, MyOrders, Admin (Dashboard/Products/Orders/Logs)
-    │   ├── services/               # api.js (token interceptor), authService, productService, orderService, adminService
-    │   ├── styles/                 # theme.css (Dark/Light tokens, glassmorphism), index.css
-    │   ├── App.jsx                 # Roteamento completo
-    │   └── main.jsx
-    ├── index.html
-    ├── vite.config.js
-    └── package.json
+backend/
+  src/auth        cadastro, login, JWT e Google
+  src/products    catálogo e categorias
+  src/orders      pedidos, valores e estoque
+  src/tracking    rastreamento público e eventos
+  src/admin       métricas e auditoria
+  src/config      validação das variáveis de ambiente
+  test/           testes de integração
+frontend/
+  src/pages       loja e painel administrativo
+  src/context     autenticação, carrinho, tema e avisos
 ```
 
----
+## Rodando localmente
 
-## 🛡️ Medidas de Segurança Implementadas (OWASP Top 10)
+Requer Node.js 20+ e Docker.
 
-1. **Proteção contra Força Bruta & DDoS (Rate Limiting)**:
-   - **Global Rate Limiter**: 150 requisições / 15 min por IP em toda a API (`/api/*`).
-   - **Strict Rate Limiter**: 15 tentativas / 15 min em endpoints sensíveis (`/api/auth/*` e `/api/orders`).
-2. **Criptografia de Senhas**: `bcryptjs` com fator de custo 12.
-3. **Assinatura Criptográfica de Sessões**: Tokens `JWT` com expiração de 7 dias e payload protegido.
-4. **Trilha de Auditoria (Audit Trail)**: Cada login (sucesso ou falha) registra IP, User-Agent, método e data/hora no banco de dados (`login_logs`).
-5. **Prevenção contra SQL Injection**: Consultas parametrizadas tipadas pelo **Prisma ORM**.
-6. **Prevenção de Adulteração de Valores**: Subtotais, descontos e estoques são validados e calculados no servidor durante o checkout, impedindo manipulações pelo cliente.
-7. **Cabeçalhos de Segurança**: `helmet` configurando CSP, HSTS e proteção anti-clickjacking.
-8. **CORS Estrito**: Apenas origens autorizadas são permitidas.
-
----
-
-## 🚀 Como Executar Localmente
-
-### 1. Backend (Porta 5000):
 ```bash
+docker compose up -d             # PostgreSQL na porta 5433
+
 cd backend
+cp .env.example .env             # preencha JWT_SECRET (o comando está no arquivo)
 npm install
-npm run setup    # Executa prisma generate, push e popula o banco com o seed inicial
-npm run dev      # Inicia a API em http://localhost:5000
-```
+npm run setup                    # cria as tabelas e os dados de exemplo
+npm run dev                      # http://localhost:5000 (documentação em /api/docs)
 
-### 2. Frontend (Porta 5173):
-```bash
+# em outro terminal
 cd frontend
 npm install
-npm run dev      # Inicia a aplicação React em http://localhost:5173
+npm run dev                      # http://localhost:5173
 ```
 
----
+A tela de login tem atalhos para as contas de exemplo (cliente e admin), só em desenvolvimento.
 
-## ☁️ Guia de Publicação em Produção / Venda Comercial
+> `npm run setup` apaga os dados do banco e recria os exemplos.
 
-### Passo 1: Criar Banco PostgreSQL Gratuito
-1. Crie uma conta no **[Neon.tech](https://neon.tech)** ou **[Supabase.com](https://supabase.com)**.
-2. Copie a string de conexão (`DATABASE_URL`).
+## Testes
 
-### Passo 2: Publicar o Backend (Render / Railway / Fly.io)
-1. Conecte o repositório do backend na plataforma de nuvem.
-2. Defina as Variáveis de Ambiente:
-   - `DATABASE_URL`: URL do seu PostgreSQL da nuvem.
-   - `JWT_SECRET`: Uma chave secreta longa (ex: gerada aleatoriamente).
-   - `NODE_ENV`: `production`.
-   - `CORS_ORIGIN`: URL onde o frontend estará hospedado.
-3. No comando de build: `npm run setup && npm start`.
+```bash
+cd backend && npm test
+```
 
-### Passo 3: Publicar o Frontend (Vercel / Netlify)
-1. Conecte a pasta `frontend` na **[Vercel](https://vercel.com)**.
-2. Defina a variável de ambiente:
-   - `VITE_API_URL`: URL do seu backend em produção (ex: `https://api-sua-loja.onrender.com/api`).
-3. Clique em **Deploy**. Sua loja estará 100% online com HTTPS e pronta para faturar!
+Os testes usam um banco separado (`nexus_test`) no mesmo PostgreSQL e também rodam no GitHub Actions a cada push.
+
+## Publicando
+
+1. **Banco:** crie um PostgreSQL (Neon ou Supabase, por exemplo).
+2. **API (Render):** use o `backend/render.yaml` e defina `DATABASE_URL`, `CORS_ORIGIN` (endereço do front-end) e `SEED_ADMIN_PASSWORD` (12+ caracteres). O seed só roda com o banco vazio.
+3. **Front-end (Vercel):** publique a pasta `frontend` com `VITE_API_URL=https://sua-api/api`. Use `VITE_DEMO_MODE=true` para mostrar o atalho da conta de cliente.
+4. **Google (opcional):** crie um ID de cliente OAuth e defina `GOOGLE_CLIENT_ID` na API e `VITE_GOOGLE_CLIENT_ID` no front-end.

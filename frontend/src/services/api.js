@@ -1,5 +1,13 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
+/** Monta a query string ignorando filtros vazios ("undefined" iria como texto). */
+export function toQuery(params = {}) {
+  const entries = Object.entries(params).filter(
+    ([, value]) => value !== undefined && value !== null && value !== '',
+  );
+  return entries.length > 0 ? `?${new URLSearchParams(entries)}` : '';
+}
+
 /**
  * Cliente HTTP unificado com injeção automática de token JWT e tratamento de erros
  */

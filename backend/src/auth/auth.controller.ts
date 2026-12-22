@@ -6,7 +6,11 @@ import { GoogleAuthDto } from './dto/google-auth.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Request } from 'express';
+
+/** 15 tentativas por IP a cada 15 minutos, contra força bruta. */
+const AUTH_LIMIT = { default: { limit: 15, ttl: 15 * 60_000 } };
 
 @ApiTags('Autenticação & Sessões')
 @Controller('auth')
@@ -14,6 +18,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @ApiOperation({ summary: 'Registrar novo cliente com senha criptografada' })
+  @Throttle(AUTH_LIMIT)
   @Post('register')
   async register(@Body() dto: RegisterDto, @Req() req: Request) {
     const data = await this.authService.register(dto, req);
@@ -25,6 +30,7 @@ export class AuthController {
   }
 
   @ApiOperation({ summary: 'Autenticação com e-mail e senha' })
+  @Throttle(AUTH_LIMIT)
   @Post('login')
   async login(@Body() dto: LoginDto, @Req() req: Request) {
     const data = await this.authService.login(dto, req);
@@ -35,7 +41,8 @@ export class AuthController {
     };
   }
 
-  @ApiOperation({ summary: 'Login / Cadastro com perfil do Google' })
+  @ApiOperation({ summary: 'Login / Cadastro com ID token do Google, verificado no servidor' })
+  @Throttle(AUTH_LIMIT)
   @Post('google')
   async googleAuth(@Body() dto: GoogleAuthDto, @Req() req: Request) {
     const data = await this.authService.googleAuth(dto, req);

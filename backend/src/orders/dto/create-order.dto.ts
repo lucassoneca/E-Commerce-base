@@ -1,8 +1,10 @@
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsEnum,
   IsNotEmpty,
-  IsNumber,
+  IsInt,
   IsObject,
   IsOptional,
   IsString,
@@ -20,7 +22,7 @@ export class OrderItemInputDto {
 
   @ApiProperty({ example: 1 })
   @Type(() => Number)
-  @IsNumber()
+  @IsInt({ message: 'A quantidade deve ser um número inteiro' })
   @Min(1)
   quantity: number;
 }
@@ -65,6 +67,8 @@ export class ShippingAddressDto {
 export class CreateOrderDto {
   @ApiProperty({ type: [OrderItemInputDto] })
   @IsArray()
+  @ArrayMinSize(1, { message: 'O pedido precisa ter ao menos um item' })
+  @ArrayMaxSize(50)
   @ValidateNested({ each: true })
   @Type(() => OrderItemInputDto)
   items: OrderItemInputDto[];

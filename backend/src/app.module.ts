@@ -10,11 +10,13 @@ import { OrdersModule } from './orders/orders.module';
 import { TrackingModule } from './tracking/tracking.module';
 import { AdminModule } from './admin/admin.module';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
+import { validateEnv } from './config/env.validation';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      validate: validateEnv,
     }),
     ThrottlerModule.forRoot([
       {

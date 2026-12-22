@@ -57,11 +57,7 @@ export default function RegisterPage() {
         </div>
 
         {/* Google Sign-in */}
-        <GoogleAuthButton redirectPath={redirectPath} />
-
-        <div style={styles.divider}>
-          <span style={styles.dividerText}>ou registre-se com seu e-mail</span>
-        </div>
+        <GoogleAuthButton redirectPath={redirectPath} dividerText="ou registre-se com seu e-mail" />
 
         {formError && (
           <div style={styles.errorAlert}>
@@ -188,19 +184,6 @@ const styles = {
     fontSize: '0.875rem',
     color: 'var(--text-secondary)',
     lineHeight: 1.5,
-  },
-  divider: {
-    position: 'relative',
-    textAlign: 'center',
-    margin: '0.5rem 0',
-  },
-  dividerText: {
-    background: 'var(--bg-secondary)',
-    padding: '0 0.75rem',
-    fontSize: '0.75rem',
-    color: 'var(--text-muted)',
-    position: 'relative',
-    zIndex: 1,
   },
   errorAlert: {
     padding: '0.75rem 1rem',

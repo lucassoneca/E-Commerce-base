@@ -5,6 +5,10 @@ import { useToast } from '../context/ToastContext';
 import GoogleAuthButton from '../components/GoogleAuthButton';
 import { Lock, Mail, ArrowRight, ShieldCheck, UserCheck } from 'lucide-react';
 
+// Contas do seed. Aparecem em desenvolvimento ou numa demonstração pública; a de
+// admin, só em desenvolvimento, porque lá a senha é a padrão.
+const SHOW_DEMO_ACCOUNTS = import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === 'true';
+
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const redirectPath = searchParams.get('redirect') || '/';
@@ -62,36 +66,36 @@ export default function LoginPage() {
         </div>
 
         {/* Atalhos Rápidos para Demonstração */}
-        <div style={styles.quickCredentials} className="glass-card-static">
-          <span style={styles.quickTitle}>Contas de Teste Pré-configuradas:</span>
-          <div style={styles.quickButtons}>
-            <button
-              type="button"
-              onClick={() => fillCredentials('admin')}
-              style={styles.quickBtn}
-              className="btn btn-secondary btn-sm"
-            >
-              <ShieldCheck size={14} color="#818cf8" />
-              <span>Admin (Painel Total)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fillCredentials('client')}
-              style={styles.quickBtn}
-              className="btn btn-secondary btn-sm"
-            >
-              <UserCheck size={14} color="#34d399" />
-              <span>Cliente (Comprador)</span>
-            </button>
+        {SHOW_DEMO_ACCOUNTS && (
+          <div style={styles.quickCredentials} className="glass-card-static">
+            <span style={styles.quickTitle}>Contas de Teste Pré-configuradas:</span>
+            <div style={styles.quickButtons}>
+              {import.meta.env.DEV && (
+                <button
+                  type="button"
+                  onClick={() => fillCredentials('admin')}
+                  style={styles.quickBtn}
+                  className="btn btn-secondary btn-sm"
+                >
+                  <ShieldCheck size={14} color="#818cf8" />
+                  <span>Admin (Painel Total)</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => fillCredentials('client')}
+                style={styles.quickBtn}
+                className="btn btn-secondary btn-sm"
+              >
+                <UserCheck size={14} color="#34d399" />
+                <span>Cliente (Comprador)</span>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Botão Google Sign-In */}
-        <GoogleAuthButton redirectPath={redirectPath} />
-
-        <div style={styles.divider}>
-          <span style={styles.dividerText}>ou entre com e-mail e senha</span>
-        </div>
+        <GoogleAuthButton redirectPath={redirectPath} dividerText="ou entre com e-mail e senha" />
 
         {formError && (
           <div style={styles.errorAlert}>
@@ -210,19 +214,6 @@ const styles = {
     flex: 1,
     fontSize: '0.78rem',
     padding: '0.4rem 0.5rem',
-  },
-  divider: {
-    position: 'relative',
-    textAlign: 'center',
-    margin: '0.5rem 0',
-  },
-  dividerText: {
-    background: 'var(--bg-secondary)',
-    padding: '0 0.75rem',
-    fontSize: '0.75rem',
-    color: 'var(--text-muted)',
-    position: 'relative',
-    zIndex: 1,
   },
   errorAlert: {
     padding: '0.75rem 1rem',

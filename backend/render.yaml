@@ -5,7 +5,7 @@ services:
     plan: free
     region: oregon
     rootDir: backend
-    buildCommand: npm install && npx prisma generate && npx prisma db push && npm run build
+    buildCommand: npm install && npx prisma generate && npx prisma db push && npm run build && npm run prisma:seed
     startCommand: npm run start:prod
     envVars:
       - key: NODE_ENV
@@ -19,4 +19,8 @@ services:
       - key: JWT_EXPIRES_IN
         value: 7d
       - key: CORS_ORIGIN
-        value: "*"
+        sync: false # URL do frontend, ex.: https://sua-loja.vercel.app
+      - key: GOOGLE_CLIENT_ID
+        sync: false # Opcional: habilita o login com Google
+      - key: SEED_ADMIN_PASSWORD
+        sync: false # Usada só na primeira carga do banco

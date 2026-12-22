@@ -1,15 +1,8 @@
-import { apiRequest } from './api';
+import { apiRequest, toQuery } from './api';
 
 export const productService = {
   async getProducts(params = {}) {
-    const query = new URLSearchParams();
-    Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== '') {
-        query.append(key, value);
-      }
-    });
-    const queryString = query.toString() ? `?${query.toString()}` : '';
-    return await apiRequest(`/products${queryString}`);
+    return await apiRequest(`/products${toQuery(params)}`);
   },
 
   async getProduct(identifier) {
