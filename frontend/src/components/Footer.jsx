@@ -25,15 +25,15 @@ export default function Footer() {
           <div style={styles.guaranteeItem}>
             <Lock size={24} style={{ color: 'var(--accent-cyan)' }} />
             <div>
-              <h4 style={styles.guaranteeTitle}>Compra 100% Segura</h4>
-              <p style={styles.guaranteeDesc}>Criptografia ponta a ponta e tokenização bancária</p>
+              <h4 style={styles.guaranteeTitle}>Compra Simulada</h4>
+              <p style={styles.guaranteeDesc}>Nenhum dado de pagamento é pedido</p>
             </div>
           </div>
           <div style={styles.guaranteeItem}>
             <CreditCard size={24} style={{ color: 'var(--accent-amber)' }} />
             <div>
-              <h4 style={styles.guaranteeTitle}>Pix com Desconto</h4>
-              <p style={styles.guaranteeDesc}>Aprovação imediata e envio prioritário</p>
+              <h4 style={styles.guaranteeTitle}>Nada é Cobrado</h4>
+              <p style={styles.guaranteeDesc}>Pagamento e entrega são apenas exemplos</p>
             </div>
           </div>
         </div>
@@ -41,7 +41,7 @@ export default function Footer() {
 
       {/* Conteúdo Principal do Rodapé */}
       <div className="container" style={styles.mainFooter}>
-        <div style={styles.footerGrid}>
+        <div className="stack-mobile" style={styles.footerGrid}>
           {/* Coluna 1: Marca */}
           <div style={styles.brandCol}>
             <div style={styles.logo}>
@@ -51,17 +51,8 @@ export default function Footer() {
               <span style={styles.logoBrand}>NEXUS STORE</span>
             </div>
             <p style={styles.brandDesc}>
-              A sua loja premium de tecnologia, periféricos e eletrônicos de alto padrão.
-              Segurança certificada e produtos autênticos com nota fiscal.
+              Exemplo de loja de tecnologia, periféricos e eletrônicos.
             </p>
-            <div style={styles.securityBadges}>
-              <span className="badge badge-success">
-                <Lock size={12} /> SSL 256-Bit Protegido
-              </span>
-              <span className="badge badge-primary">
-                <ShieldCheck size={12} /> OWASP Compliant
-              </span>
-            </div>
           </div>
 
           {/* Coluna 2: Navegação */}
@@ -86,14 +77,21 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Coluna 4: Atendimento & Segurança */}
+          {/* Coluna 4: Sobre o projeto */}
           <div style={styles.col}>
-            <h4 style={styles.colTitle}>Atendimento & Suporte</h4>
+            <h4 style={styles.colTitle}>Sobre o Projeto</h4>
             <ul style={styles.linkList}>
-              <li style={styles.infoText}>Segunda a Sexta: 08h às 19h</li>
-              <li style={styles.infoText}>E-mail: suporte@nexusstore.com.br</li>
-              <li style={styles.infoText}>WhatsApp: (11) 99999-8888</li>
-              <li style={styles.infoText}>São Paulo - SP, Brasil</li>
+              <li style={styles.infoText}>Loja fictícia, feita para portfólio</li>
+              <li>
+                <a
+                  href="https://github.com/lucassoneca/E-Commerce-base"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={styles.link}
+                >
+                  Ver código no GitHub
+                </a>
+              </li>
             </ul>
           </div>
         </div>
@@ -101,8 +99,7 @@ export default function Footer() {
         {/* Linha Final de Copyright */}
         <div style={styles.bottomBar}>
           <p style={styles.copyText}>
-            © {new Date().getFullYear()} NEXUS Store. Todos os direitos reservados.
-            Plataforma desenvolvida com padrões de segurança em camadas e controle de acesso restrito.
+            © {new Date().getFullYear()} NEXUS Store. Projeto de demonstração, sem vendas reais.
           </p>
           <div style={styles.adminAccess}>
             <Link to="/admin" style={styles.adminLink}>
@@ -185,11 +182,6 @@ const styles = {
     color: 'var(--text-secondary)',
     lineHeight: 1.6,
     maxWidth: '380px',
-  },
-  securityBadges: {
-    display: 'flex',
-    gap: '0.5rem',
-    flexWrap: 'wrap',
   },
   col: {
     display: 'flex',

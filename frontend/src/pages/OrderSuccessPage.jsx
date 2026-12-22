@@ -47,9 +47,9 @@ export default function OrderSuccessPage() {
           <CheckCircle2 size={56} color="#34d399" />
         </div>
 
-        <h1 style={styles.title}>Pagamento Aprovado com Sucesso!</h1>
+        <h1 style={styles.title}>Pedido de Exemplo Criado</h1>
         <p style={styles.subtitle}>
-          Obrigado pela sua compra. Seu pedido foi confirmado e o código de rastreamento logístico já foi gerado.
+          É assim que a compra terminaria. O pagamento foi simulado: nada foi cobrado e nada será entregue.
         </p>
 
         {order && (
@@ -69,12 +69,12 @@ export default function OrderSuccessPage() {
             )}
 
             <div style={styles.detailRow}>
-              <span style={styles.detailLabel}>Forma de Pagamento:</span>
+              <span style={styles.detailLabel}>Pagamento simulado:</span>
               <span className="badge badge-success">{order.paymentMethod}</span>
             </div>
 
             <div style={styles.detailRow}>
-              <span style={styles.detailLabel}>Total Pago:</span>
+              <span style={styles.detailLabel}>Total simulado:</span>
               <strong style={styles.orderTotal}>{formatPrice(order.totalAmount)}</strong>
             </div>
 
@@ -101,7 +101,7 @@ export default function OrderSuccessPage() {
               style={{ width: '100%' }}
             >
               <Truck size={20} />
-              <span>Acompanhar Envio em Tempo Real</span>
+              <span>Ver Rastreio de Exemplo</span>
             </Link>
           )}
 
@@ -113,7 +113,7 @@ export default function OrderSuccessPage() {
 
         <div style={styles.securitySeal}>
           <ShieldCheck size={16} style={{ color: 'var(--accent-emerald)' }} />
-          <span>Notificação de envio e código de rastreio enviados ao seu e-mail</span>
+          <span>Demonstração: nenhum e-mail foi enviado</span>
         </div>
       </div>
     </div>

@@ -82,7 +82,7 @@ export default function Navbar() {
         {/* Ações */}
         <div style={styles.navActions}>
           {/* Link Rastrear Pedido */}
-          <Link to="/tracking" style={styles.trackingNavLink} title="Rastrear Entrega">
+          <Link to="/tracking" className="hide-mobile" style={styles.trackingNavLink} title="Rastrear Entrega">
             <Truck size={18} color="#818cf8" />
             <span style={styles.trackingNavText}>Rastrear Envio</span>
           </Link>
@@ -90,7 +90,7 @@ export default function Navbar() {
           {/* Tema */}
           <button
             onClick={toggleTheme}
-            style={styles.actionBtn}
+            style={{ ...styles.actionBtn, flexShrink: 0 }}
             title={theme === 'dark' ? 'Ativar Modo Claro' : 'Ativar Modo Escuro'}
             aria-label="Alternar Tema"
           >
@@ -100,6 +100,7 @@ export default function Navbar() {
           {/* Carrinho */}
           <button
             onClick={() => setIsCartOpen(true)}
+            className="hide-mobile"
             style={styles.cartBtn}
             aria-label="Abrir Carrinho"
           >
@@ -121,7 +122,7 @@ export default function Navbar() {
                   alt={user.name}
                   style={styles.userAvatar}
                 />
-                <div style={styles.userNameBlock}>
+                <div className="hide-mobile" style={styles.userNameBlock}>
                   <span style={styles.userName}>{user.name.split(' ')[0]}</span>
                   {isAdmin && <span style={styles.adminBadge}>Admin</span>}
                 </div>
@@ -170,7 +171,7 @@ export default function Navbar() {
               )}
             </div>
           ) : (
-            <div style={styles.authButtons}>
+            <div className="hide-mobile" style={styles.authButtons}>
               <Link to="/login" style={styles.loginBtn}>
                 <User size={16} />
                 <span>Entrar</span>

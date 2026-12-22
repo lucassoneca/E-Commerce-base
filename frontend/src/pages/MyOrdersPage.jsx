@@ -47,7 +47,7 @@ export default function MyOrdersPage() {
   const getStatusBadge = (status) => {
     switch (status) {
       case 'PAID':
-        return <span className="badge badge-success">Pago</span>;
+        return <span className="badge badge-success">Pago (simulado)</span>;
       case 'SHIPPED':
         return <span className="badge badge-info">Enviado em Trânsito</span>;
       case 'COMPLETED':

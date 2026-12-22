@@ -78,23 +78,23 @@ export class OrdersService {
     const initialTrackingHistory = [
       {
         status: 'PEDIDO_REALIZADO',
-        title: 'Pedido Recebido e Confirmado',
+        title: 'Pedido de Exemplo Recebido',
         location: `${dto.shippingAddress.city} - ${dto.shippingAddress.state}`,
         description: 'Seu pedido foi registrado com sucesso na plataforma NEXUS Store.',
         timestamp: new Date().toISOString(),
       },
       {
         status: 'PAGAMENTO_APROVADO',
-        title: 'Pagamento Aprovado',
+        title: 'Pagamento Simulado',
         location: 'São Paulo - SP',
-        description: `Pagamento via ${dto.paymentMethod} processado e confirmado com segurança.`,
+        description: `Demonstração: pagamento via ${dto.paymentMethod} simulado, sem cobrança.`,
         timestamp: new Date().toISOString(),
       },
       {
         status: 'EM_SEPARACAO',
         title: 'Em Separação e Embalagem',
         location: 'Centro de Distribuição NEXUS',
-        description: 'Sua compra está sendo separada e embalada com nota fiscal eletrônica.',
+        description: 'Etapa simulada: nenhum produto será enviado.',
         timestamp: new Date().toISOString(),
       },
     ];
@@ -110,7 +110,8 @@ export class OrdersService {
           discount: 0,
           status: 'PAID',
           paymentMethod: dto.paymentMethod,
-          paymentStatus: 'COMPLETED',
+          // Não há integração com meio de pagamento: nenhum pedido gera cobrança.
+          paymentStatus: 'SIMULATED',
           customerName: user.name,
           customerEmail: user.email,
           customerPhone: dto.customerPhone || null,

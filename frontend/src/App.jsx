@@ -6,6 +6,7 @@ import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
 
 import Navbar from './components/Navbar';
+import DemoBanner from './components/DemoBanner';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import MobileBottomNav from './components/MobileBottomNav';
@@ -33,6 +34,7 @@ import AuditLogsAdminPage from './pages/admin/AuditLogsAdminPage';
 function StoreLayout({ children }) {
   return (
     <>
+      <DemoBanner />
       <Navbar />
       <CartDrawer />
       <main style={{ minHeight: 'calc(100vh - var(--header-height) - 300px)' }}>

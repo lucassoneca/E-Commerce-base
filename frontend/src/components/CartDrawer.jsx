@@ -201,13 +201,13 @@ export default function CartDrawer() {
               className="btn btn-primary btn-lg"
               style={styles.checkoutBtn}
             >
-              <span>{isAuthenticated ? 'Finalizar Compra' : 'Entrar para Comprar'}</span>
+              <span>{isAuthenticated ? 'Simular Compra' : 'Entrar para Simular'}</span>
               <ArrowRight size={18} />
             </button>
 
             <div style={styles.secureNotice}>
               <ShieldCheck size={14} style={{ color: 'var(--accent-emerald)' }} />
-              <span>Checkout seguro com criptografia ponta a ponta</span>
+              <span>Demonstração: nada será cobrado</span>
             </div>
           </div>
         )}

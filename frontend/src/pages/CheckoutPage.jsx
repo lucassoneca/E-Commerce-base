@@ -17,6 +17,17 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 
+/** Endereço fictício e fixo: a demonstração não coleta dados pessoais do visitante. */
+const DEMO_ADDRESS = {
+  street: 'Rua de Exemplo',
+  number: '100',
+  complement: 'Apto 42',
+  neighborhood: 'Centro',
+  city: 'São Paulo',
+  state: 'SP',
+  zipCode: '00000-000',
+};
+
 export default function CheckoutPage() {
   const { cartItems, cartSubtotal, shippingFee, cartTotal, clearCart } = useCart();
   const { user } = useAuth();
@@ -25,16 +36,6 @@ export default function CheckoutPage() {
 
   const [paymentMethod, setPaymentMethod] = useState('PIX');
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    phone: '(11) 98765-4321',
-    zipCode: '01310-100',
-    street: 'Avenida Paulista',
-    number: '1000',
-    complement: 'Apto 42',
-    neighborhood: 'Bela Vista',
-    city: 'São Paulo',
-    state: 'SP',
-  });
 
   const formatPrice = (val) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
@@ -56,11 +57,6 @@ export default function CheckoutPage() {
     );
   }
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
   const handleFinishOrder = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -71,24 +67,15 @@ export default function CheckoutPage() {
           productId: item.id,
           quantity: item.quantity,
         })),
-        shippingAddress: {
-          street: formData.street,
-          number: formData.number,
-          complement: formData.complement || '',
-          neighborhood: formData.neighborhood,
-          city: formData.city,
-          state: formData.state,
-          zipCode: formData.zipCode,
-        },
+        shippingAddress: DEMO_ADDRESS,
         paymentMethod,
-        customerPhone: formData.phone,
       };
 
       const response = await orderService.createOrder(payload);
       const createdOrder = response.data?.order;
 
       clearCart();
-      success('Pedido confirmado e pago com sucesso!');
+      success('Pedido de exemplo criado. Nada foi cobrado.');
       navigate(`/order-success/${createdOrder.id}`);
     } catch (err) {
       error(err.message || 'Falha ao processar o pedido. Tente novamente.');
@@ -100,14 +87,14 @@ export default function CheckoutPage() {
   return (
     <div className="container" style={styles.container}>
       <div style={styles.header}>
-        <h1 style={styles.title}>Finalizar Pedido Seguro</h1>
+        <h1 style={styles.title}>Simulação de Compra</h1>
         <div style={styles.securityNotice}>
           <Lock size={16} style={{ color: 'var(--accent-emerald)' }} />
-          <span>Sessão autenticada e criptografada com Token JWT</span>
+          <span>Nenhum pagamento será cobrado. O endereço é fictício e não pode ser alterado.</span>
         </div>
       </div>
 
-      <form onSubmit={handleFinishOrder} style={styles.grid}>
+      <form onSubmit={handleFinishOrder} className="stack-mobile" style={styles.grid}>
         {/* Coluna Esquerda: Formulários de Entrega e Pagamento */}
         <div style={styles.leftCol}>
           {/* Dados de Entrega */}
@@ -132,28 +119,14 @@ export default function CheckoutPage() {
               </div>
 
               <div className="form-group">
-                <label className="form-label" htmlFor="phone">Telefone / WhatsApp</label>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="text"
-                  className="form-input"
-                  value={formData.phone}
-                  onChange={handleInputChange}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
                 <label className="form-label" htmlFor="zipCode">CEP</label>
                 <input
                   id="zipCode"
                   name="zipCode"
                   type="text"
                   className="form-input"
-                  value={formData.zipCode}
-                  onChange={handleInputChange}
-                  required
+                  value={DEMO_ADDRESS.zipCode}
+                  readOnly
                 />
               </div>
 
@@ -164,9 +137,8 @@ export default function CheckoutPage() {
                   name="street"
                   type="text"
                   className="form-input"
-                  value={formData.street}
-                  onChange={handleInputChange}
-                  required
+                  value={DEMO_ADDRESS.street}
+                  readOnly
                 />
               </div>
 
@@ -177,9 +149,8 @@ export default function CheckoutPage() {
                   name="number"
                   type="text"
                   className="form-input"
-                  value={formData.number}
-                  onChange={handleInputChange}
-                  required
+                  value={DEMO_ADDRESS.number}
+                  readOnly
                 />
               </div>
 
@@ -190,9 +161,8 @@ export default function CheckoutPage() {
                   name="complement"
                   type="text"
                   className="form-input"
-                  value={formData.complement}
-                  onChange={handleInputChange}
-                  placeholder="Apto, Bloco, etc."
+                  value={DEMO_ADDRESS.complement}
+                  readOnly
                 />
               </div>
 
@@ -203,9 +173,8 @@ export default function CheckoutPage() {
                   name="neighborhood"
                   type="text"
                   className="form-input"
-                  value={formData.neighborhood}
-                  onChange={handleInputChange}
-                  required
+                  value={DEMO_ADDRESS.neighborhood}
+                  readOnly
                 />
               </div>
 
@@ -217,9 +186,8 @@ export default function CheckoutPage() {
                     name="city"
                     type="text"
                     className="form-input"
-                    value={formData.city}
-                    onChange={handleInputChange}
-                    required
+                    value={DEMO_ADDRESS.city}
+                    readOnly
                   />
                 </div>
                 <div>
@@ -229,10 +197,9 @@ export default function CheckoutPage() {
                     name="state"
                     type="text"
                     className="form-input"
-                    value={formData.state}
-                    onChange={handleInputChange}
+                    value={DEMO_ADDRESS.state}
+                    readOnly
                     maxLength={2}
-                    required
                   />
                 </div>
               </div>
@@ -266,8 +233,8 @@ export default function CheckoutPage() {
                 />
                 <QrCode size={24} style={{ color: 'var(--accent-emerald)' }} />
                 <div style={{ flex: 1 }}>
-                  <strong>PIX com Aprovação Imediata</strong>
-                  <p style={styles.paymentSub}>Liberação do pedido em tempo real</p>
+                  <strong>PIX (simulado)</strong>
+                  <p style={styles.paymentSub}>Nenhum código de pagamento é gerado</p>
                 </div>
                 <span className="badge badge-success">Recomendado</span>
               </label>
@@ -289,8 +256,8 @@ export default function CheckoutPage() {
                 />
                 <CreditCard size={24} style={{ color: 'var(--primary-400)' }} />
                 <div style={{ flex: 1 }}>
-                  <strong>Cartão de Crédito</strong>
-                  <p style={styles.paymentSub}>Em até 12x sem juros</p>
+                  <strong>Cartão de Crédito (simulado)</strong>
+                  <p style={styles.paymentSub}>Nenhum dado de cartão é pedido</p>
                 </div>
               </label>
 
@@ -311,8 +278,8 @@ export default function CheckoutPage() {
                 />
                 <FileText size={24} style={{ color: 'var(--accent-amber)' }} />
                 <div style={{ flex: 1 }}>
-                  <strong>Boleto Bancário</strong>
-                  <p style={styles.paymentSub}>Compensação em até 2 dias úteis</p>
+                  <strong>Boleto Bancário (simulado)</strong>
+                  <p style={styles.paymentSub}>Nenhum boleto é emitido</p>
                 </div>
               </label>
             </div>
@@ -362,7 +329,7 @@ export default function CheckoutPage() {
             <div style={styles.summaryDivider} />
 
             <div style={styles.totalRow}>
-              <span style={styles.totalLabel}>Total a Pagar:</span>
+              <span style={styles.totalLabel}>Total simulado:</span>
               <span style={styles.totalNumber}>{formatPrice(cartTotal)}</span>
             </div>
 
@@ -372,13 +339,13 @@ export default function CheckoutPage() {
               className="btn btn-primary btn-lg"
               style={styles.submitOrderBtn}
             >
-              <span>{loading ? 'Processando Pedido...' : 'Confirmar e Pagar Agora'}</span>
+              <span>{loading ? 'Processando Pedido...' : 'Concluir Simulação'}</span>
               <ArrowRight size={20} />
             </button>
 
             <div style={styles.badgeSecurity}>
               <ShieldCheck size={16} style={{ color: 'var(--accent-emerald)' }} />
-              <span>Transação protegida e auditada no servidor</span>
+              <span>Demonstração: nada será cobrado ou entregue</span>
             </div>
           </div>
         </div>

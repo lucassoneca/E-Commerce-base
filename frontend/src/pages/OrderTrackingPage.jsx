@@ -77,10 +77,10 @@ export default function OrderTrackingPage() {
   // 5 Etapas Logísticas do Rastreamento
   const steps = [
     { key: 'PEDIDO_REALIZADO', label: 'Pedido Confirmado', icon: CheckCircle },
-    { key: 'PAGAMENTO_APROVADO', label: 'Pagamento Aprovado', icon: CheckCircle },
+    { key: 'PAGAMENTO_APROVADO', label: 'Pagamento Simulado', icon: CheckCircle },
     { key: 'EM_SEPARACAO', label: 'Em Separação no CD', icon: Package },
     { key: 'IN_TRANSIT', label: 'Em Trânsito / Rota', icon: Truck },
-    { key: 'DELIVERED', label: 'Entregue ao Destinatário', icon: MapPin },
+    { key: 'DELIVERED', label: 'Entregue', icon: MapPin },
   ];
 
   const getStepProgress = (shippingStatus, status) => {
@@ -231,7 +231,7 @@ export default function OrderTrackingPage() {
           </div>
 
           {/* Histórico Detalhado de Movimentações */}
-          <div style={styles.detailsGrid}>
+          <div className="stack-mobile" style={styles.detailsGrid}>
             <div className="glass-card" style={styles.historyCard}>
               <h3 style={styles.cardSectionTitle}>Histórico de Movimentações</h3>
 

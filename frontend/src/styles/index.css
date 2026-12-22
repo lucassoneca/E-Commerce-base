@@ -375,3 +375,15 @@ img {
 .data-table tbody tr:hover {
   background: rgba(99, 102, 241, 0.04);
 }
+
+/* No celular, carrinho, rastreio e conta ficam na barra inferior.
+   !important porque os componentes usam estilos inline. */
+@media (max-width: 768px) {
+  .hide-mobile {
+    display: none !important;
+  }
+
+  .stack-mobile {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

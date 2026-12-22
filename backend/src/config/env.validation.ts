@@ -33,6 +33,9 @@ class EnvironmentVariables {
   GOOGLE_CLIENT_ID?: string;
 }
 
+/** Endereço público da loja, usado em produção quando CORS_ORIGIN não é definida. */
+export const STORE_ORIGIN = 'https://lojalucas.vercel.app';
+
 export function parseOrigins(value?: string): string[] {
   return (value ?? '')
     .split(',')
@@ -40,7 +43,14 @@ export function parseOrigins(value?: string): string[] {
     .filter(Boolean);
 }
 
-/** Impede que a API suba com configuração ausente ou insegura. */
+/** Origens aceitas pela API. "*" é ignorado: a API nunca fica aberta a qualquer site. */
+export function allowedOrigins(value: string | undefined, isProduction: boolean): string[] {
+  const origins = parseOrigins(value).filter((origin) => origin !== '*');
+  if (origins.length > 0) return origins;
+  return isProduction ? [STORE_ORIGIN] : ['http://localhost:5173', 'http://127.0.0.1:5173'];
+}
+
+/** Impede que a API suba sem banco ou com segredo JWT ausente ou inseguro. */
 export function validateEnv(raw: Record<string, unknown>) {
   const env = plainToInstance(EnvironmentVariables, raw);
   const problems = validateSync(env, { skipMissingProperties: false }).flatMap((error) =>
@@ -49,13 +59,6 @@ export function validateEnv(raw: Record<string, unknown>) {
 
   if (LEAKED_SECRETS.includes(env.JWT_SECRET)) {
     problems.push('JWT_SECRET usa um valor de exemplo público; gere um novo');
-  }
-
-  if (env.NODE_ENV === 'production') {
-    const origins = parseOrigins(env.CORS_ORIGIN);
-    if (origins.length === 0 || origins.includes('*')) {
-      problems.push('CORS_ORIGIN deve listar as origens permitidas em produção (sem "*")');
-    }
   }
 
   if (problems.length > 0) {

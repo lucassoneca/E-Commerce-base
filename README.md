@@ -10,14 +10,16 @@ E-commerce full stack com catálogo, checkout, rastreamento de entrega e painel 
 |---|---|
 | ![Painel com receita, pedidos e estoque](docs/admin.jpg) | ![Linha do tempo da entrega](docs/rastreio.jpg) |
 
-> Projeto de portfólio: o pagamento e a transportadora são simulados. Nenhuma cobrança é feita.
+**[Abrir a loja](https://lojalucas.vercel.app/)**
+
+> Loja de demonstração: não há integração com meio de pagamento, então nada é cobrado ou entregue. O checkout usa um endereço fictício fixo e não pede dados de cartão.
 
 ## Decisões técnicas
 
 - **O servidor calcula os valores.** Preço, frete e total saem do banco; o que o navegador enviar é ignorado.
 - **Estoque seguro com compras simultâneas.** A baixa só acontece se ainda houver unidades (`UPDATE ... WHERE stock >= quantidade`), dentro da transação. Em 8 compras simultâneas da última unidade, só uma é aceita.
 - **Login com Google verificado no servidor.** O front-end envia só o ID token; a API confere assinatura, destinatário e e-mail verificado. Uma conta com senha nunca é vinculada automaticamente.
-- **Configuração insegura impede a API de subir.** Segredo JWT ausente, curto ou de exemplo é recusado, assim como CORS aberto em produção.
+- **Configuração insegura impede a API de subir.** Segredo JWT ausente, curto ou de exemplo é recusado. O CORS nunca aceita qualquer origem.
 - **Rastreamento público sem dados pessoais.** Códigos aleatórios, nome abreviado e sem endereço ou e-mail.
 - **Outras proteções:** senhas com bcrypt (custo 12), 15 tentativas de login a cada 15 minutos por IP, 120 requisições por minuto no geral, Helmet e auditoria de acessos.
 
@@ -71,6 +73,6 @@ Os testes usam um banco separado (`nexus_test`) no mesmo PostgreSQL e também ro
 ## Publicando
 
 1. **Banco:** crie um PostgreSQL (Neon ou Supabase, por exemplo).
-2. **API (Render):** use o `backend/render.yaml` e defina `DATABASE_URL`, `CORS_ORIGIN` (endereço do front-end) e `SEED_ADMIN_PASSWORD` (12+ caracteres). O seed só roda com o banco vazio.
+2. **API (Render):** use o `backend/render.yaml` e defina `DATABASE_URL`, `CORS_ORIGIN` (endereço do front-end; o padrão é o desta loja) e `SEED_ADMIN_PASSWORD` (12+ caracteres). O seed só roda com o banco vazio.
 3. **Front-end (Vercel):** publique a pasta `frontend` com `VITE_API_URL=https://sua-api/api`. Use `VITE_DEMO_MODE=true` para mostrar o atalho da conta de cliente.
 4. **Google (opcional):** crie um ID de cliente OAuth e defina `GOOGLE_CLIENT_ID` na API e `VITE_GOOGLE_CLIENT_ID` no front-end.

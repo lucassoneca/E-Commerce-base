@@ -2,9 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
-import { parseOrigins } from './config/env.validation';
-
-const DEV_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+import { allowedOrigins } from './config/env.validation';
 
 /** Configuração HTTP compartilhada entre o servidor real e os testes. */
 export function configureApp(app: NestExpressApplication) {
@@ -21,9 +19,8 @@ export function configureApp(app: NestExpressApplication) {
   // CSP desligada porque a interface do Swagger usa scripts inline.
   app.use(helmet({ contentSecurityPolicy: false }));
 
-  const origins = parseOrigins(config.get<string>('CORS_ORIGIN'));
   app.enableCors({
-    origin: origins.length > 0 ? origins : DEV_ORIGINS,
+    origin: allowedOrigins(config.get<string>('CORS_ORIGIN'), isProduction),
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   });

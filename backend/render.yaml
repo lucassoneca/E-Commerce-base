@@ -19,7 +19,7 @@ services:
       - key: JWT_EXPIRES_IN
         value: 7d
       - key: CORS_ORIGIN
-        sync: false # URL do frontend, ex.: https://sua-loja.vercel.app
+        value: https://lojalucas.vercel.app
       - key: GOOGLE_CLIENT_ID
         sync: false # Opcional: habilita o login com Google
       - key: SEED_ADMIN_PASSWORD

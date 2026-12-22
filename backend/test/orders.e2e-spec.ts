@@ -27,6 +27,7 @@ describe('Pedidos', () => {
       subtotal: 59.7,
       shippingFee: 29.9,
       totalAmount: 89.6,
+      paymentStatus: 'SIMULATED',
     });
     expect(await stockOf(product.id)).toBe(2);
   });
